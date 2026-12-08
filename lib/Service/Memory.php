@@ -71,10 +71,20 @@ class Memory {
 				continue;
 			}
 			$seen[$k] = true;
-			$out[] = ['date' => $d, 'in' => (int)floor((strtotime($d) - strtotime($from)) / 86400), 'text' => (string)$r['body'],
+			$out[] = ['date' => $d, 'in' => (int)floor((strtotime($d) - strtotime($from)) / 86400), 'text' => self::label((string)$r['body'], (string)$r['name']),
 				'doc' => ['id' => (int)$r['file_id'], 'name' => (string)$r['name'], 'url' => $this->search->link((int)$r['file_id']), 'owner' => $r['owner'] !== '' ? $this->search->displayName((string)$r['owner']) : '']];
 		}
 		usort($out, static fn ($a, $b) => strcmp($a['date'], $b['date']));
 		return array_slice($out, 0, 200);
+	}
+
+	/** Drops note-app tags such as "[due:2026-12-19]"; when nothing readable is left, falls back to the file name. */
+	public static function label(string $body, string $fileName): string {
+		$t = trim((string)preg_replace('/\[[A-Za-z_]+:[^\]]*\]/u', ' ', $body));
+		$t = trim((string)preg_replace('/\s+/u', ' ', $t));
+		if (preg_match_all('/\p{L}/u', $t) < 3) {
+			return trim((string)preg_replace('/\.[A-Za-z0-9]{1,5}$/', '', $fileName));
+		}
+		return $t;
 	}
 }

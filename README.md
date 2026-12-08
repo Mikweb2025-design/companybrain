@@ -8,6 +8,7 @@
 * **Checks**: the same price / notice period / fee with different values in documents about one topic, identical duplicates, and price lists or manuals untouched for two years.
 * **Handover book**: before holidays or when leaving, one click writes a Markdown handover (projects, recent work, deadlines, decisions, people) into your Files.
 * **Neural Assist**: a chat assistant with a realistic cybernetic character (rename it and pick one of five looks in its settings). Ask in plain words; it answers from your documents with sources, lists deadlines and decisions, flags contradictions, and can read answers aloud.
+* **Guided tour**: ten interactive steps show where to click and what each page does (first visit, or the Guide button).
 * **Galaxy**: folders are constellations, documents are stars, shared rare terms are light between them. Search, fly, and watch the sources of an answer light up.
 
 ## Privacy and permissions

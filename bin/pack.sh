@@ -5,6 +5,7 @@ cd "$(dirname "$0")/.."
 ROOT="$(pwd)"
 OUT="${1:-$ROOT/dist}"
 VERSION="$(sed -n 's:.*<version>\(.*\)</version>.*:\1:p' appinfo/info.xml | head -n1)"
+python3 bin/build-css.py >/dev/null
 find lib appinfo templates -name '*.php' -print0 | xargs -0 -n1 php -l >/dev/null
 for f in js/*.js; do node --check "$f"; done
 php tests/run.php >/dev/null
