@@ -17,7 +17,7 @@ use OCP\IConfig;
 class Checks {
 	private const STALE_NAME = '/(preisliste|listino|prezzi|price ?list|tarif|richtlinie|policy|handbuch|manuale|anleitung|procedura|prozess|organigramm|organigramma|kontakt|contatti|angebot|offerta|konzept)/iu';
 
-	public function __construct(private Db $db, private Search $search, private IConfig $config) {
+	public function __construct(private Db $db, private Search $search, private IConfig $config, private Settings $settings) {
 	}
 
 	/** @return string[] */
@@ -111,8 +111,9 @@ class Checks {
 		}
 		usort($out['duplicates'], static fn ($a, $b) => $b['size'] * count($b['docs']) <=> $a['size'] * count($a['docs']));
 		$out['duplicates'] = array_slice($out['duplicates'], 0, 60);
-		// documents that are probably outdated: price lists, policies, manuals not touched for two years
-		$limit = time() - 730 * 86400;
+		// documents that are probably outdated: price lists, policies, manuals not touched for the configured age
+		$months = (int)$this->settings->all()['stale_months'];
+		$limit = time() - (int)($months * 2629800);
 		foreach ($docs as $id => $d) {
 			if ((int)$d['mtime'] < $limit && preg_match(self::STALE_NAME, (string)$d['name']) === 1) {
 				$sid = md5('s' . $id);

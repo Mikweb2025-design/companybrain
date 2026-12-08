@@ -24,7 +24,8 @@
       src: 'Sources', gal: 'In the galaxy', full: 'Open the full page', ai: 'Rephrase with AI', aiwait: 'Rereading the sources…', aifail: 'The AI did not answer: the sources remain.', ref: 'Contact', dl: 'Here are the next deadlines:', dlnone: 'No deadlines in the next six months.',
       chk: 'From the consistency checks:', chkok: 'No contradictions, duplicates or outdated documents. All good.', conf: 'contradictions', dup: 'duplicates', stale: 'possibly outdated documents', see: 'See the checks', dec: 'The most recent decisions:', decnone: 'I found no decisions in the documents.', hint: 'Ask {name}', c1: 'Deadlines', c2: 'Checks', c3: 'Latest decisions', err: 'Something went wrong. Please try again.', online: 'online' },
   };
-  var A = { name: 'Neural Assist', look: 'nora' };
+  var DEF = (root.CBI.cfg && root.CBI.cfg.assistant_name) || 'Neural Assist';
+  var A = { name: DEF, look: 'nora' };
   try { var sv = JSON.parse(localStorage.getItem('cb-assistant') || '{}'); if (sv.name) A.name = String(sv.name).slice(0, 24); if (sv.look) A.look = sv.look; } catch (e) { /* ignore */ }
   var nameEl;
   function c(k) { return String((C[L] || C.en)[k] || C.en[k] || k).split('{name}').join(A.name); }
@@ -163,7 +164,7 @@
       grid.appendChild(b);
     });
     function save() {
-      A.name = (nm.value || '').trim().slice(0, 24) || 'Neural Assist'; A.look = pick;
+      A.name = (nm.value || '').trim().slice(0, 24) || DEF; A.look = pick;
       try { localStorage.setItem('cb-assistant', JSON.stringify({ name: A.name, look: A.look })); } catch (e) { /* ignore */ }
       root.CBAvatar.setLook(pick); apply(); box.classList.remove('setting'); var o = box.querySelector('.ax-set'); if (o) o.remove();
     }
@@ -171,7 +172,7 @@
       X.h('p', { text: c('set_hint') }),
       X.h('label', {}, [X.h('span', { text: c('set_name') }), nm]),
       X.h('div', {}, [X.h('span', { class: 'ax-lbl', text: c('set_look') }), grid]),
-      X.h('div', { class: 'ax-setrow' }, [X.h('button', { class: 'ax-act pri', type: 'submit', text: c('set_save') }), X.h('button', { class: 'ax-act', type: 'button', text: c('set_reset'), onclick: function () { nm.value = 'Neural Assist'; grid.firstChild.click(); } })]),
+      X.h('div', { class: 'ax-setrow' }, [X.h('button', { class: 'ax-act pri', type: 'submit', text: c('set_save') }), X.h('button', { class: 'ax-act', type: 'button', text: c('set_reset'), onclick: function () { nm.value = DEF; Array.prototype.filter.call(grid.children, function (g) { return g.getAttribute('aria-label') === ((root.CBI.cfg && root.CBI.cfg.assistant_look) || 'nora'); }).forEach(function (g) { g.click(); }); } })]),
     ]);
     box.insertBefore(panel, msgs);
     setTimeout(function () { nm.focus(); nm.select(); }, 50);

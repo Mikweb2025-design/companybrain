@@ -3,6 +3,7 @@
   'use strict';
   var D = {
     it: {
+      copy: 'Copia', copied: 'Copiato',
       guide: 'Guida',
       tour_n: 'Passo {n} di {m}',
       tour_next: 'Avanti',
@@ -57,6 +58,7 @@
       err: 'Qualcosa non ha funzionato. Riprova.', loading: 'Un attimo…', docs_word: 'documenti',
     },
     de: {
+      copy: 'Kopieren', copied: 'Kopiert',
       guide: 'Anleitung',
       tour_n: 'Schritt {n} von {m}',
       tour_next: 'Weiter',
@@ -111,6 +113,7 @@
       err: 'Das hat nicht geklappt. Bitte erneut versuchen.', loading: 'Einen Moment…', docs_word: 'Dokumente',
     },
     en: {
+      copy: 'Copy', copied: 'Copied',
       guide: 'Guide',
       tour_n: 'Step {n} of {m}',
       tour_next: 'Next',
@@ -172,8 +175,11 @@
     return D[l] ? l : 'en';
   }
   var L = lang();
+  var cfg = {};
+  try { var el = document.getElementById('initial-state-companybrain-config'); if (el) cfg = JSON.parse(atob(el.value)) || {}; } catch (e) { cfg = {}; }
   root.CBI = {
     lang: L,
+    cfg: cfg,
     t: function (k, v) {
       var s = (D[L] && D[L][k]) || D.en[k] || k;
       if (v) Object.keys(v).forEach(function (x) { s = s.split('{' + x + '}').join(v[x]); });

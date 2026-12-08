@@ -16,6 +16,7 @@ use OCA\CompanyBrain\Service\Handover;
 use OCA\CompanyBrain\Service\Indexer;
 use OCA\CompanyBrain\Service\Memory;
 use OCA\CompanyBrain\Service\Search;
+use OCA\CompanyBrain\Service\Settings;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -26,7 +27,7 @@ use OCP\IUserSession;
 
 class ApiController extends Controller {
 	public function __construct(IRequest $request, private IUserSession $session, private Indexer $indexer, private Search $search, private Galaxy $galaxy, private Memory $memory,
-		private Checks $checks, private Handover $handover, private Ai $ai, private Db $db, private IConfig $config) {
+		private Checks $checks, private Handover $handover, private Ai $ai, private Db $db, private IConfig $config, private Settings $settings) {
 		parent::__construct(Application::APP_ID, $request);
 	}
 
@@ -65,7 +66,7 @@ class ApiController extends Controller {
 			return $this->err('empty');
 		}
 		$r = $this->search->ask($this->uid(), $q);
-		$r['ai'] = $this->ai->available();
+		$r['ai'] = $this->settings->aiEnabled() && $this->ai->available();
 		return new JSONResponse($r);
 	}
 
@@ -73,7 +74,7 @@ class ApiController extends Controller {
 	#[NoAdminRequired]
 	public function ai(string $q = ''): JSONResponse {
 		$uid = $this->uid();
-		if (!$this->ai->available()) {
+		if (!$this->settings->aiEnabled() || !$this->ai->available()) {
 			return $this->err('no AI provider');
 		}
 		$r = $this->search->ask($uid, trim(mb_substr($q, 0, 400)), 4);
@@ -110,7 +111,7 @@ class ApiController extends Controller {
 	#[NoAdminRequired]
 	public function decisions(string $q = ''): JSONResponse {
 		$uid = $this->uid();
-		return new JSONResponse(['decisions' => $this->memory->decisions($uid, trim($q)), 'deadlines' => $this->memory->deadlines($uid)]);
+		return new JSONResponse(['decisions' => $this->memory->decisions($uid, trim($q)), 'deadlines' => $this->memory->deadlines($uid, (int)$this->settings->all()['horizon_days'])]);
 	}
 
 	#[NoAdminRequired]

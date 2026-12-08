@@ -17,7 +17,7 @@
 
 **Permissions first.** Everyone only ever gets documents they can open in Nextcloud, checked again for every answer. Put a file called `.nobrain` into a folder to keep that folder out of the index.
 Reads PDF (pdftotext), Word/Excel/PowerPoint and OpenDocument, Markdown, text, CSV, HTML. German, Italian, English.]]></description>
-    <version>0.3.0</version>
+    <version>0.4.0</version>
     <licence>agpl</licence>
     <author>Company Brain contributors</author>
     <namespace>CompanyBrain</namespace>
@@ -46,6 +46,10 @@ Reads PDF (pdftotext), Word/Excel/PowerPoint and OpenDocument, Markdown, text, C
         <command>OCA\CompanyBrain\Command\Ask</command>
         <command>OCA\CompanyBrain\Command\Handover</command>
     </commands>
+    <settings>
+        <admin>OCA\CompanyBrain\Settings\Admin</admin>
+        <admin-section>OCA\CompanyBrain\Settings\AdminSection</admin-section>
+    </settings>
     <navigations>
         <navigation>
             <name>Company Brain</name>

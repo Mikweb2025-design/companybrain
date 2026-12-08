@@ -9,16 +9,17 @@ namespace OCA\CompanyBrain\BackgroundJob;
 
 use OCA\CompanyBrain\AppInfo\Application;
 use OCA\CompanyBrain\Service\Indexer;
+use OCA\CompanyBrain\Service\Settings;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\IJob;
 use OCP\BackgroundJob\TimedJob;
 use Psr\Log\LoggerInterface;
 
-/** Every 20 minutes: keeps the index of the users who opened the app up to date (only changed files are read again). */
+/** Every N minutes (admin setting, default 20): keeps the index of the users who opened the app up to date (only changed files are read again). */
 class IndexJob extends TimedJob {
-	public function __construct(ITimeFactory $time, private Indexer $indexer, private LoggerInterface $logger) {
+	public function __construct(ITimeFactory $time, private Indexer $indexer, private LoggerInterface $logger, Settings $settings) {
 		parent::__construct($time);
-		$this->setInterval(1200);
+		$this->setInterval((int)$settings->all()['interval_min'] * 60);
 		$this->setTimeSensitivity(IJob::TIME_INSENSITIVE);
 	}
 

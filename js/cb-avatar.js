@@ -15,6 +15,7 @@
     '<g class="ax-mouth"><rect x="46" y="77" width="3" height="3" rx="1.5"/><rect x="53" y="77" width="3" height="3" rx="1.5"/><rect x="60" y="77" width="3" height="3" rx="1.5"/><rect x="67" y="77" width="3" height="3" rx="1.5"/></g></svg>';
   var RING = '<svg class="ax-rg" viewBox="0 0 120 120" xmlns="' + NS + '" aria-hidden="true" focusable="false"><g class="ax-ring"><circle cx="60" cy="60" r="56" class="ax-arc" stroke-dasharray="90 12 120 12 96 12"/><circle cx="60" cy="60" r="56" class="ax-arc hot" stroke-dasharray="28 324"/></g></svg>';
   var cur = 'nora';
+  try { var dl = root.CBI && root.CBI.cfg && root.CBI.cfg.assistant_look; if (LOOKS.indexOf(dl) >= 0) cur = dl; } catch (e) { /* ignore */ }
   try { var sv = JSON.parse(localStorage.getItem('cb-assistant') || '{}'); if (LOOKS.indexOf(sv.look) >= 0) cur = sv.look; } catch (e) { /* ignore */ }
 
   function url(id) {

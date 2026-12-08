@@ -58,7 +58,7 @@
   var S = { tab: 'ask', status: null, gal: null, galData: null, highlight: null, recent: [], indexing: false, lastResult: null };
   try { S.recent = JSON.parse(localStorage.getItem('cb-recent') || '[]').slice(0, 6); } catch (e) { S.recent = []; }
   var TABS = [['ask', 'search'], ['galaxy', 'galaxy'], ['decisions', 'star'], ['checks', 'warn'], ['handover', 'calendar']];
-  var view, chip, tabsEl;
+  var view, chip, tabsEl, main;
 
   // ---------- shell ----------
   function shell() {
@@ -68,9 +68,10 @@
       var key = x[0];
       return h('button', { class: 'cb-tab', type: 'button', role: 'tab', 'data-tab': key, onclick: function () { go(key); } }, [icon(x[1]), h('span', { text: t('tab_' + key) })]);
     }));
-    host.appendChild(h('header', { class: 'cb-head' }, [h('div', { class: 'cb-brand' }, [h('span', { class: 'cb-logo' }, [icon('brain')]), h('span', { class: 'cb-name', text: 'Company Brain' })]), tabsEl, chip, h('button', { class: 'cb-guide', type: 'button', onclick: function () { tour(); } }, [icon('help'), h('span', { text: t('guide') })])]));
+    host.appendChild(h('aside', { class: 'cb-nav' }, [h('div', { class: 'cb-brand' }, [h('span', { class: 'cb-logo' }, [icon('brain')]), h('span', { class: 'cb-name', text: 'Company Brain' })]), tabsEl, h('div', { class: 'cb-nav-foot' }, [chip, h('button', { class: 'cb-guide', type: 'button', onclick: function () { tour(); } }, [icon('help'), h('span', { text: t('guide') })])])]));
     view = h('main', { class: 'cb-view' });
-    host.appendChild(view);
+    main = h('div', { class: 'cb-main' }, [view]);
+    host.appendChild(main);
     paintChip();
   }
   function paintChip() {
@@ -86,7 +87,7 @@
     S.tab = tab;
     Array.prototype.forEach.call(tabsEl.children, function (b) { b.classList.toggle('on', b.getAttribute('data-tab') === tab); b.setAttribute('aria-selected', b.getAttribute('data-tab') === tab ? 'true' : 'false'); });
     try { history.replaceState(null, '', '#' + tab); } catch (e) { /* ignore */ }
-    clear(view);
+    clear(view); if (main) main.scrollTop = 0;
     var f = { ask: vAsk, galaxy: vGalaxy, decisions: vDecisions, checks: vChecks, handover: vHandover }[tab];
     f(view);
   }
@@ -220,7 +221,7 @@
     clear(out);
     if (!r.sources || !r.sources.length) { out.appendChild(h('div', { class: 'cb-card cb-empty' }, [h('p', { text: t('no_answer') })])); return; }
     var ids = r.sources.map(function (s) { return s.id; });
-    var ans = h('section', { class: 'cb-card cb-answer' }, [h('div', { class: 'cb-answer-h' }, [h('h3', {}, [icon('spark'), t('answer')]), h('button', { class: 'cb-btn ghost', type: 'button', onclick: function () { S.highlight = ids; go('galaxy'); } }, [icon('galaxy'), t('in_galaxy')])])]);
+    var ans = h('section', { class: 'cb-card cb-answer' }, [h('div', { class: 'cb-answer-h' }, [h('h3', {}, [icon('spark'), t('answer')]), h('div', { class: 'cb-row0' }, [h('button', { class: 'cb-btn ghost small', type: 'button', onclick: function (e) { copyAnswer(r, e.currentTarget); } }, [t('copy')]), h('button', { class: 'cb-btn ghost small', type: 'button', onclick: function () { S.highlight = ids; go('galaxy'); } }, [icon('galaxy'), t('in_galaxy')])])])]);
     r.answer.forEach(function (a) {
       ans.appendChild(h('div', { class: 'cb-ans' }, [h('a', { class: 'cb-cite', href: '#cb-src-' + a.n, onclick: function (e) { e.preventDefault(); var x = document.getElementById('cb-src-' + a.n); if (x) { x.scrollIntoView({ behavior: 'smooth', block: 'center' }); x.classList.add('flash'); setTimeout(function () { x.classList.remove('flash'); }, 1400); } }, text: String(a.n) }), h('p', { html: a.html }), h('small', { text: a.name + ' · ' + dateTs(a.mtime) })]));
     });
@@ -254,6 +255,14 @@
     out.appendChild(h('div', { class: 'cb-grid' }, [left, right]));
   }
 
+  function copyAnswer(r, btn) {
+    var tx = r.q + '\n\n';
+    r.answer.forEach(function (a) { tx += a.html.replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'") + ' [' + a.n + ']\n'; });
+    tx += '\n';
+    r.sources.forEach(function (x) { tx += '[' + x.n + '] ' + x.name + (x.url && x.url !== '#' ? ' - ' + (x.url.indexOf('http') === 0 ? x.url : location.origin + x.url) : '') + '\n'; });
+    var done = function () { var o = btn.textContent; btn.textContent = t('copied'); setTimeout(function () { btn.textContent = o; }, 1600); };
+    try { navigator.clipboard.writeText(tx).then(done); } catch (e) { /* ignore */ }
+  }
   function askAi(q, box) {
     clear(box); box.appendChild(loader(t('ai_wait')));
     api('POST', '/api/ai', { q: q }).then(function (r) {
@@ -414,6 +423,13 @@
     }
   }
 
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey) return;
+    var a = document.activeElement, tg = a && a.tagName;
+    if (tg === 'INPUT' || tg === 'TEXTAREA' || tg === 'SELECT' || (a && a.isContentEditable)) return;
+    var q = document.querySelector('.cb-q'); if (q) { e.preventDefault(); q.focus(); }
+  });
+
   // ---------- boot ----------
   shell();
   var start = (location.hash || '').replace('#', '');
@@ -426,6 +442,6 @@
     try { if (S.tab === 'ask' && localStorage.getItem('cb-tour') !== '1') setTimeout(tour, 1100); } catch (e) { /* ignore */ }
     if (!s.last || Date.now() / 1000 - s.last > 900) runIndex(false);
   }).catch(function () { clear(view); view.appendChild(h('div', { class: 'cb-card cb-empty', text: t('err') })); });
-  if (root.CBChat && root.CBAvatar) root.CBChat.init({ api: api, h: h, t: t, go: go, S: S, host: host, dateIso: dateIso });
+  if (root.CBChat && root.CBAvatar && !(root.CBI.cfg && root.CBI.cfg.chat === false)) root.CBChat.init({ api: api, h: h, t: t, go: go, S: S, host: host, dateIso: dateIso });
   root.CompanyBrain = { go: go, state: S };
 })(window);

@@ -23,11 +23,11 @@ class Indexer {
 	/** bump when tokenizing/extraction changes: every file is read again once */
 	private const VERSION = '4';
 
-	public function __construct(private IRootFolder $root, private Db $db, private TextReader $reader, private IConfig $config, private LoggerInterface $logger) {
+	public function __construct(private IRootFolder $root, private Db $db, private TextReader $reader, private IConfig $config, private LoggerInterface $logger, private Settings $settings) {
 	}
 
-	private static function stamp(File $n): string {
-		return substr((string)$n->getEtag(), 0, 50) . '~' . self::VERSION;
+	private function stamp(File $n): string {
+		return substr((string)$n->getEtag(), 0, 50) . '~' . self::VERSION . $this->settings->epoch();
 	}
 
 	/** @return string[] users who opened the app (only they are indexed) */
@@ -73,7 +73,7 @@ class Indexer {
 		foreach ($list as [$node, $folder]) {
 			/** @var File $node */
 			$id = $node->getId();
-			if (isset($docs[$id]) && $docs[$id] === self::stamp($node)) {
+			if (isset($docs[$id]) && $docs[$id] === $this->stamp($node)) {
 				continue;
 			}
 			if (microtime(true) - $t0 > $budget) {
@@ -82,7 +82,7 @@ class Indexer {
 			}
 			try {
 				$this->indexFile($node, $folder);
-				$docs[$id] = self::stamp($node);
+				$docs[$id] = $this->stamp($node);
 				$new++;
 			} catch (\Throwable $e) {
 				$this->logger->warning('companybrain: cannot index file ' . $id . ': ' . $e->getMessage(), ['app' => Application::APP_ID]);
@@ -113,6 +113,34 @@ class Indexer {
 		return ['files' => count($seen), 'indexed' => count(array_intersect_key($seen, $docs)), 'new' => $new, 'truncated' => $truncated, 'seconds' => round(microtime(true) - $t0, 1)];
 	}
 
+	/** @var array<string,mixed>|null */
+	private ?array $cfgCache = null;
+	/** @var string[] */
+	private array $off = [];
+	/** @var string[] */
+	private array $skip = [];
+
+	/** @return array<string,mixed> */
+	private function cfg(): array {
+		if ($this->cfgCache === null) {
+			$this->cfgCache = $this->settings->all();
+			$this->off = $this->settings->offTypes();
+			$this->skip = $this->settings->excluded();
+		}
+		return $this->cfgCache;
+	}
+
+	private function isExcluded(string $folder): bool {
+		$this->cfg();
+		$f = mb_strtolower($folder);
+		foreach ($this->skip as $pat) {
+			if ($pat === $f || (str_contains($pat, '*') && fnmatch($pat, $f))) {
+				return true;
+			}
+		}
+		return false;
+	}
+
 	/** @param array<int,array{0:File,1:string}> $out */
 	private function walk(Folder $dir, string $top, int $depth, array &$out, float $t0, float $budget): void {
 		if ($depth > 14 || microtime(true) - $t0 > $budget) {
@@ -132,10 +160,16 @@ class Indexer {
 				continue;
 			}
 			if ($n instanceof Folder) {
+				if ($this->isExcluded($name)) {
+					continue;
+				}
 				$this->walk($n, $depth === 0 ? $name : $top, $depth + 1, $out, $t0, $budget);
 			} elseif ($n instanceof File) {
 				try {
-					if ($this->reader->supports($name, $n->getMimeType()) && $n->getSize() <= $this->reader->maxBytes($name)) {
+					$ext = strtolower(pathinfo($name, PATHINFO_EXTENSION));
+					$mb = (int)$this->cfg()['max_mb'];
+					$cap = $mb > 0 ? $mb * 1048576 : $this->reader->maxBytes($name);
+					if (!in_array($ext, $this->off, true) && $this->reader->supports($name, $n->getMimeType()) && $n->getSize() <= $cap) {
 						$out[] = [$n, $top];
 					}
 				} catch (\Throwable) {
@@ -194,7 +228,7 @@ class Indexer {
 			$qb->insert('cb_docs')->values([
 				'file_id' => $qb->createNamedParameter($id, IQueryBuilder::PARAM_INT), 'name' => $qb->createNamedParameter(mb_substr($name, 0, 255)),
 				'mime' => $qb->createNamedParameter(mb_substr($node->getMimeType(), 0, 120)), 'size' => $qb->createNamedParameter($node->getSize(), IQueryBuilder::PARAM_INT),
-				'mtime' => $qb->createNamedParameter($node->getMTime(), IQueryBuilder::PARAM_INT), 'etag' => $qb->createNamedParameter(self::stamp($node)),
+				'mtime' => $qb->createNamedParameter($node->getMTime(), IQueryBuilder::PARAM_INT), 'etag' => $qb->createNamedParameter($this->stamp($node)),
 				'owner' => $qb->createNamedParameter(mb_substr($owner, 0, 64)), 'hash' => $qb->createNamedParameter($hash), 'len' => $qb->createNamedParameter($len, IQueryBuilder::PARAM_INT),
 				'top' => $qb->createNamedParameter(Top::encode($top)), 'indexed_at' => $qb->createNamedParameter(time(), IQueryBuilder::PARAM_INT),
 			])->executeStatement();

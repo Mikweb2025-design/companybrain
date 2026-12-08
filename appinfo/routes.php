@@ -19,5 +19,8 @@ return [
 		['name' => 'api#dismiss', 'url' => '/api/checks/dismiss', 'verb' => 'POST'],
 		['name' => 'api#handover', 'url' => '/api/handover', 'verb' => 'GET'],
 		['name' => 'api#handoverSave', 'url' => '/api/handover', 'verb' => 'POST'],
+		['name' => 'admin#get', 'url' => '/api/admin/settings', 'verb' => 'GET'],
+		['name' => 'admin#save', 'url' => '/api/admin/settings', 'verb' => 'POST'],
+		['name' => 'admin#reindex', 'url' => '/api/admin/reindex', 'verb' => 'POST'],
 	],
 ];

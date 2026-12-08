@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.0
+- New app shell: sidebar navigation, content centered and always scrollable (the page was cut off before), soft modern surfaces, centered hero, smaller screens get a top bar.
+- Admin settings (Settings > Administration > Company Brain): default assistant name and look, show/hide the chat, allow/forbid the AI rephrase button, maximum file size, excluded folders, disabled file types, background refresh interval, age after which a document counts as outdated, deadline horizon, index statistics and a "re-read all files" button.
+- Copy an answer with its sources; press / to jump to the search box.
+
 ## 0.3.0
 - Interactive guided tour (10 steps, it/de/en): spotlights the search box, examples, the four overview tiles, every tab, the index status and the assistant. Starts on first visit, replay with the Guide button.
 - Clearer home: four overview tiles (documents, decisions, deadlines in 60 days, alerts) that open the matching page.
