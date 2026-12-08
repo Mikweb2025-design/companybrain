@@ -1,0 +1,23 @@
+<?php
+
+declare(strict_types=1);
+/**
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
+
+return [
+	'routes' => [
+		['name' => 'page#index', 'url' => '/', 'verb' => 'GET'],
+		['name' => 'api#status', 'url' => '/api/status', 'verb' => 'GET'],
+		['name' => 'api#index', 'url' => '/api/index', 'verb' => 'POST'],
+		['name' => 'api#ask', 'url' => '/api/ask', 'verb' => 'POST'],
+		['name' => 'api#ai', 'url' => '/api/ai', 'verb' => 'POST'],
+		['name' => 'api#aiResult', 'url' => '/api/ai/{id}', 'verb' => 'GET', 'requirements' => ['id' => '\d+']],
+		['name' => 'api#galaxy', 'url' => '/api/galaxy', 'verb' => 'GET'],
+		['name' => 'api#decisions', 'url' => '/api/decisions', 'verb' => 'GET'],
+		['name' => 'api#checks', 'url' => '/api/checks', 'verb' => 'GET'],
+		['name' => 'api#dismiss', 'url' => '/api/checks/dismiss', 'verb' => 'POST'],
+		['name' => 'api#handover', 'url' => '/api/handover', 'verb' => 'GET'],
+		['name' => 'api#handoverSave', 'url' => '/api/handover', 'verb' => 'POST'],
+	],
+];

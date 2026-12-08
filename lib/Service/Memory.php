@@ -1,0 +1,80 @@
+<?php
+
+declare(strict_types=1);
+/**
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
+
+namespace OCA\CompanyBrain\Service;
+
+use OCA\CompanyBrain\Domain\Snippet;
+use OCA\CompanyBrain\Domain\Tokenizer;
+
+/** Decision timeline and upcoming deadlines found in the documents a user can see. */
+class Memory {
+	public function __construct(private Db $db, private Search $search) {
+	}
+
+	/** @return array<int,array<string,mixed>> */
+	private function facts(string $uid, string $kind, ?string $owner = null, int $limit = 4000): array {
+		$qb = $this->db->conn()->getQueryBuilder();
+		$qb->select('f.file_id', 'f.fdate', 'f.body', 'd.name', 'd.mtime', 'd.owner')->from('cb_facts', 'f')
+			->innerJoin('f', 'cb_docs', 'd', $qb->expr()->eq('d.file_id', 'f.file_id'))
+			->innerJoin('f', 'cb_access', 'a', $qb->expr()->eq('a.file_id', 'f.file_id'))
+			->where($qb->expr()->eq('a.uid', $qb->createNamedParameter($uid)))->andWhere($qb->expr()->eq('f.kind', $qb->createNamedParameter($kind)))->setMaxResults($limit);
+		if ($owner !== null) {
+			$qb->andWhere($qb->expr()->eq('d.owner', $qb->createNamedParameter($owner)));
+		}
+		return $this->db->select($qb);
+	}
+
+	/** @return array<int,array<string,mixed>> newest first */
+	public function decisions(string $uid, string $query = '', ?string $owner = null, int $limit = 300): array {
+		$terms = array_values(array_unique(Tokenizer::tokens($query)));
+		$out = [];
+		$seen = [];
+		$rows = $this->facts($uid, 'decision', $owner);
+		usort($rows, static fn ($a, $b) => (int)$b['mtime'] <=> (int)$a['mtime']);
+		foreach ($rows as $r) {
+			$body = (string)$r['body'];
+			if ($terms !== [] && count(array_intersect($terms, Tokenizer::tokens($body . ' ' . $r['name']))) < min(count($terms), 2)) {
+				continue;
+			}
+			$known = $r['fdate'] !== null && $r['fdate'] !== '';
+			$dk = ($known ? $r['fdate'] : '') . mb_strtolower(mb_substr($body, 0, 60));
+			if (isset($seen[$dk]) && $seen[$dk] >= (int)$r['mtime']) {
+				continue; // the same sentence in a copy of the file: keep the newest document only
+			}
+			$seen[$dk] = (int)$r['mtime'];
+			$out[] = [
+				'date' => $known ? (string)$r['fdate'] : date('Y-m-d', (int)$r['mtime']), 'known' => $known, 'html' => Snippet::mark($body, $terms), 'text' => $body,
+				'doc' => ['id' => (int)$r['file_id'], 'name' => (string)$r['name'], 'url' => $this->search->link((int)$r['file_id']), 'owner' => $r['owner'] !== '' ? $this->search->displayName((string)$r['owner']) : ''],
+			];
+		}
+		usort($out, static fn ($a, $b) => strcmp($b['date'], $a['date']));
+		return array_slice($out, 0, $limit);
+	}
+
+	/** @return array<int,array<string,mixed>> soonest first, from today to +$days */
+	public function deadlines(string $uid, int $days = 180, ?string $owner = null): array {
+		$from = date('Y-m-d');
+		$to = date('Y-m-d', time() + $days * 86400);
+		$out = [];
+		$seen = [];
+		foreach ($this->facts($uid, 'deadline', $owner) as $r) {
+			$d = (string)$r['fdate'];
+			if ($d < $from || $d > $to) {
+				continue;
+			}
+			$k = $d . '|' . mb_strtolower(mb_substr((string)$r['body'], 0, 50));
+			if (isset($seen[$k])) {
+				continue;
+			}
+			$seen[$k] = true;
+			$out[] = ['date' => $d, 'in' => (int)floor((strtotime($d) - strtotime($from)) / 86400), 'text' => (string)$r['body'],
+				'doc' => ['id' => (int)$r['file_id'], 'name' => (string)$r['name'], 'url' => $this->search->link((int)$r['file_id']), 'owner' => $r['owner'] !== '' ? $this->search->displayName((string)$r['owner']) : '']];
+		}
+		usort($out, static fn ($a, $b) => strcmp($a['date'], $b['date']));
+		return array_slice($out, 0, 200);
+	}
+}

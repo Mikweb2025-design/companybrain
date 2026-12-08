@@ -1,0 +1,43 @@
+# Company Brain
+
+**The memory of your company, inside Nextcloud.** Ask your files in plain language, find who knows, remember decisions, catch contradictions, hand over work, and fly through everything as a 3D galaxy. Everything runs on your server.
+
+* **Ask**: answers come only from your documents and always show the source passage, file and date. No source, no answer. Optionally your own Nextcloud AI provider phrases the answer from those sources.
+* **Who knows**: contact persons named in the documents (“Ansprechpartner: …”, “referente: …”), colleagues named in the matching passages, and the owners of the most relevant files.
+* **Decision memory**: decisions, approvals and agreements as a searchable timeline, each with its sentence and file. Upcoming deadlines (“läuft aus am…”, “scadenza…”, “renewal…”) next to it.
+* **Checks**: the same price / notice period / fee with different values in documents about one topic, identical duplicates, and price lists or manuals untouched for two years.
+* **Handover book**: before holidays or when leaving, one click writes a Markdown handover (projects, recent work, deadlines, decisions, people) into your Files.
+* **Axon**: a chat assistant with a modern cybernetic avatar. Ask in plain words; it answers from your documents with sources, lists deadlines and decisions, flags contradictions, and can read answers aloud.
+* **Galaxy**: folders are constellations, documents are stars, shared rare terms are light between them. Search, fly, and watch the sources of an answer light up.
+
+## Privacy and permissions
+
+* Only the files a user can open in Nextcloud are ever returned. Visibility is stored per user and **checked again against the file system for every hit**.
+* Only users who opened the app are indexed. A folder containing a file named `.nobrain` is skipped completely.
+* No external service is contacted. The optional AI step uses the text-generation provider your admin configured in Nextcloud (Assistant / Task Processing).
+* The answer is extractive by design: it quotes the documents instead of inventing text.
+
+## Supported files
+
+PDF (needs `pdftotext`, part of poppler-utils), Word/Excel/PowerPoint (docx, xlsx, pptx), OpenDocument (odt, ods, odp), Markdown, text, CSV, JSON, XML, HTML. German, Italian and English.
+
+## Install
+
+Nextcloud 31–35, PHP 8.1+. Unpack into `custom_apps/` and enable:
+
+```bash
+occ app:enable companybrain
+occ companybrain:index <user>      # optional: index right away; otherwise the first visit does it
+occ companybrain:ask <user> "What did we agree with Rossi?"
+occ companybrain:handover <user> --lang=en --print
+```
+
+## Develop
+
+```bash
+php tests/run.php          # domain tests, no Nextcloud needed
+bin/pack.sh                # dist/companybrain-<version>.tar.gz
+bin/deploy.sh user@host    # install into a Nextcloud AIO container over ssh
+```
+
+AGPL-3.0-or-later.

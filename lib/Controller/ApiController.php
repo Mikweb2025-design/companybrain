@@ -1,0 +1,142 @@
+<?php
+
+declare(strict_types=1);
+/**
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
+
+namespace OCA\CompanyBrain\Controller;
+
+use OCA\CompanyBrain\AppInfo\Application;
+use OCA\CompanyBrain\Service\Ai;
+use OCA\CompanyBrain\Service\Checks;
+use OCA\CompanyBrain\Service\Db;
+use OCA\CompanyBrain\Service\Galaxy;
+use OCA\CompanyBrain\Service\Handover;
+use OCA\CompanyBrain\Service\Indexer;
+use OCA\CompanyBrain\Service\Memory;
+use OCA\CompanyBrain\Service\Search;
+use OCP\AppFramework\Controller;
+use OCP\AppFramework\Http;
+use OCP\AppFramework\Http\Attribute\NoAdminRequired;
+use OCP\AppFramework\Http\JSONResponse;
+use OCP\IConfig;
+use OCP\IRequest;
+use OCP\IUserSession;
+
+class ApiController extends Controller {
+	public function __construct(IRequest $request, private IUserSession $session, private Indexer $indexer, private Search $search, private Galaxy $galaxy, private Memory $memory,
+		private Checks $checks, private Handover $handover, private Ai $ai, private Db $db, private IConfig $config) {
+		parent::__construct(Application::APP_ID, $request);
+	}
+
+	private function uid(): string {
+		return (string)$this->session->getUser()?->getUID();
+	}
+
+	private function err(string $m, int $code = Http::STATUS_BAD_REQUEST): JSONResponse {
+		return new JSONResponse(['error' => $m], $code);
+	}
+
+	#[NoAdminRequired]
+	public function status(): JSONResponse {
+		$uid = $this->uid();
+		$this->indexer->activate($uid);
+		[$n] = $this->search->corpus($uid);
+		$qb = $this->db->conn()->getQueryBuilder();
+		$qb->select($qb->func()->count('*', 'n'))->from('cb_access')->where($qb->expr()->eq('uid', $qb->createNamedParameter($uid)));
+		$files = (int)($this->db->select($qb)[0]['n'] ?? 0);
+		return new JSONResponse(['indexed' => $n, 'known' => $files, 'last' => (int)$this->config->getUserValue($uid, Application::APP_ID, 'last_index', '0'), 'ai' => $this->ai->available()]);
+	}
+
+	/** Runs a slice of the indexing (the client repeats the call while "truncated" is true). */
+	#[NoAdminRequired]
+	public function index(): JSONResponse {
+		$uid = $this->uid();
+		$this->indexer->activate($uid);
+		@set_time_limit(120);
+		return new JSONResponse($this->indexer->indexUser($uid, 25.0));
+	}
+
+	#[NoAdminRequired]
+	public function ask(string $q = ''): JSONResponse {
+		$q = trim(mb_substr($q, 0, 400));
+		if ($q === '') {
+			return $this->err('empty');
+		}
+		$r = $this->search->ask($this->uid(), $q);
+		$r['ai'] = $this->ai->available();
+		return new JSONResponse($r);
+	}
+
+	/** Phrases an answer with the Nextcloud AI provider from the sources found for $q. */
+	#[NoAdminRequired]
+	public function ai(string $q = ''): JSONResponse {
+		$uid = $this->uid();
+		if (!$this->ai->available()) {
+			return $this->err('no AI provider');
+		}
+		$r = $this->search->ask($uid, trim(mb_substr($q, 0, 400)), 4);
+		if ($r['sources'] === []) {
+			return $this->err('no sources');
+		}
+		$src = [];
+		foreach ($r['sources'] as $s) {
+			$src[] = ['n' => $s['n'], 'name' => $s['name'], 'text' => mb_substr($this->search->body($s['id']), 0, 20000)];
+		}
+		// use only the best passages of each source, not the whole file
+		foreach ($src as $i => $s) {
+			$best = \OCA\CompanyBrain\Domain\Snippet::best($s['text'], $r['terms'], 3, 500);
+			$src[$i]['text'] = implode("\n…\n", array_map(static fn ($p) => $p['text'], $best));
+		}
+		try {
+			$id = $this->ai->schedule($uid, $this->ai->prompt($q, $src));
+		} catch (\Throwable $e) {
+			return $this->err('AI task failed: ' . $e->getMessage(), Http::STATUS_INTERNAL_SERVER_ERROR);
+		}
+		return new JSONResponse(['id' => $id]);
+	}
+
+	#[NoAdminRequired]
+	public function aiResult(int $id): JSONResponse {
+		return new JSONResponse($this->ai->result($this->uid(), $id));
+	}
+
+	#[NoAdminRequired]
+	public function galaxy(): JSONResponse {
+		return new JSONResponse($this->galaxy->build($this->uid()));
+	}
+
+	#[NoAdminRequired]
+	public function decisions(string $q = ''): JSONResponse {
+		$uid = $this->uid();
+		return new JSONResponse(['decisions' => $this->memory->decisions($uid, trim($q)), 'deadlines' => $this->memory->deadlines($uid)]);
+	}
+
+	#[NoAdminRequired]
+	public function checks(): JSONResponse {
+		return new JSONResponse($this->checks->run($this->uid()));
+	}
+
+	#[NoAdminRequired]
+	public function dismiss(string $id = ''): JSONResponse {
+		if (preg_match('/^[0-9a-f]{32}$/', $id) !== 1) {
+			return $this->err('bad id');
+		}
+		$this->checks->dismiss($this->uid(), $id);
+		return new JSONResponse(['ok' => true]);
+	}
+
+	#[NoAdminRequired]
+	public function handover(string $lang = 'en', string $to = '', string $note = ''): JSONResponse {
+		$h = $this->handover->build($this->uid(), $lang, mb_substr($to, 0, 120), mb_substr($note, 0, 500));
+		return new JSONResponse($h);
+	}
+
+	#[NoAdminRequired]
+	public function handoverSave(string $lang = 'en', string $to = '', string $note = ''): JSONResponse {
+		$uid = $this->uid();
+		$h = $this->handover->build($uid, $lang, mb_substr($to, 0, 120), mb_substr($note, 0, 500));
+		return new JSONResponse($this->handover->save($uid, $h));
+	}
+}
