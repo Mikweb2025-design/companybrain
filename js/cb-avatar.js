@@ -6,18 +6,14 @@
   var NS = 'http://www.w3.org/2000/svg';
   var SVG = '' +
     '<svg viewBox="0 0 120 120" xmlns="' + NS + '" aria-hidden="true" focusable="false">' +
-    '<defs><clipPath id="axv"><rect x="26" y="36" width="68" height="46" rx="22"/></clipPath></defs>' +
-    '<ellipse cx="60" cy="113" rx="24" ry="3.5" class="ax-sh"/>' +
-    '<g class="ax-float">' +
-    '<rect x="5" y="52" width="12" height="24" rx="6" class="ax-ear"/><rect x="103" y="52" width="12" height="24" rx="6" class="ax-ear"/>' +
-    '<rect x="14" y="20" width="92" height="80" rx="38" class="ax-head"/>' +
-    '<path d="M30 34c6-8 16-11 26-11" class="ax-sheen"/>' +
-    '<rect x="26" y="36" width="68" height="46" rx="22" class="ax-visor"/>' +
-    '<g clip-path="url(#axv)"><rect class="ax-scan" x="26" y="36" width="3" height="46"/></g>' +
-    '<g class="ax-eyes"><rect class="ax-eye" x="43" y="46" width="8" height="18" rx="4"/><rect class="ax-eye" x="69" y="46" width="8" height="18" rx="4"/></g>' +
-    '<g class="ax-mouth"><rect x="50" y="71" width="3" height="3" rx="1.5"/><rect x="55.5" y="71" width="3" height="3" rx="1.5"/><rect x="61" y="71" width="3" height="3" rx="1.5"/><rect x="66.5" y="71" width="3" height="3" rx="1.5"/></g>' +
-    '<rect x="50" y="88" width="20" height="4" rx="2" class="ax-tip"/>' +
-    '</g></svg>';
+    '<defs><clipPath id="axd"><circle cx="60" cy="60" r="38"/></clipPath></defs>' +
+    '<g class="ax-ring"><circle cx="60" cy="60" r="54" class="ax-arc" stroke-dasharray="86 14 118 14 94 13"/><circle cx="60" cy="60" r="54" class="ax-arc hot" stroke-dasharray="26 313"/></g>' +
+    '<circle cx="60" cy="60" r="46" class="ax-tick"/>' +
+    '<circle cx="60" cy="60" r="38" class="ax-disc"/>' +
+    '<g clip-path="url(#axd)"><rect class="ax-scan" x="22" y="22" width="3" height="76"/></g>' +
+    '<g class="ax-eyes"><rect class="ax-eye" x="43" y="48" width="8" height="17" rx="4"/><rect class="ax-eye" x="69" y="48" width="8" height="17" rx="4"/></g>' +
+    '<g class="ax-mouth"><rect x="46" y="77" width="3" height="3" rx="1.5"/><rect x="53" y="77" width="3" height="3" rx="1.5"/><rect x="60" y="77" width="3" height="3" rx="1.5"/><rect x="67" y="77" width="3" height="3" rx="1.5"/></g>' +
+    '</svg>';
   function make(px) {
     var el = document.createElement('span');
     el.className = 'ax ax-idle';

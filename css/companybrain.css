@@ -199,25 +199,23 @@
 /* ===== Axon: cybernetic assistant ===== */
 .ax{display:inline-block;line-height:0;flex:none}
 .ax svg{width:100%;height:100%;overflow:visible}
-.ax .ax-sh{fill:#15181c;opacity:.14}
-.ax .ax-head{fill:#f4f5f7;stroke:#15181c;stroke-width:3.5}
-.ax .ax-sheen{fill:none;stroke:#fff;stroke-width:4;stroke-linecap:round;opacity:.95}
-.ax .ax-ear{fill:#15181c}
-.ax .ax-visor{fill:#101215}
-.ax .ax-tip{fill:#d9480f}
-.ax .ax-eye{fill:#ff7a2f;transform-box:fill-box;transform-origin:center;animation:ax-blink 5.2s infinite}
+.ax .ax-arc{fill:none;stroke:var(--cb-ink,#15181c);stroke-width:5;stroke-linecap:round;transform-box:fill-box;transform-origin:center}
+.ax .ax-arc.hot{stroke:#d9480f}
+.ax .ax-ring{transform-box:fill-box;transform-origin:center;animation:ax-spin 22s linear infinite}
+.ax .ax-tick{fill:none;stroke:var(--cb-ink,#15181c);stroke-width:1.4;stroke-dasharray:1.5 5;opacity:.45}
+.ax .ax-disc{fill:#101215}
+.ax .ax-eye{fill:#ff7a2f;transform-box:fill-box;transform-origin:center;animation:ax-blink 5.4s infinite}
 .ax .ax-eyes{transition:transform .14s ease-out}
 .ax .ax-scan{fill:#ff7a2f;opacity:0}
-.ax .ax-mouth rect{fill:#ff7a2f;opacity:.55;transform-box:fill-box;transform-origin:center}
-.ax .ax-float{animation:ax-float 3.4s ease-in-out infinite}
-@keyframes ax-float{0%,100%{transform:translateY(1px)}50%{transform:translateY(-2.5px)}}
+.ax .ax-mouth rect{fill:#ff7a2f;opacity:.5;transform-box:fill-box;transform-origin:center}
+@keyframes ax-spin{to{transform:rotate(360deg)}}
 @keyframes ax-blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
-@keyframes ax-scan{0%{transform:translateX(0);opacity:1}100%{transform:translateX(65px);opacity:1}}
-@keyframes ax-bar{0%,100%{transform:scaleY(1)}50%{transform:scaleY(3.6)}}
-@keyframes ax-tip{0%,100%{opacity:1}50%{opacity:.35}}
-.ax-idle .ax-tip,.ax-think .ax-tip{animation:ax-tip 2.4s ease-in-out infinite}
-.ax-think .ax-eye{animation:none;transform:scaleY(.35);opacity:.8}
+@keyframes ax-scan{0%{transform:translateX(0);opacity:1}100%{transform:translateX(72px);opacity:1}}
+@keyframes ax-bar{0%,100%{transform:scaleY(1)}50%{transform:scaleY(3.4)}}
+.ax-think .ax-ring{animation-duration:2.4s}
+.ax-think .ax-eye{animation:none;transform:scaleY(.3);opacity:.8}
 .ax-think .ax-scan{animation:ax-scan .8s linear infinite alternate}
+.ax-speak .ax-ring{animation-duration:7s}
 .ax-speak .ax-mouth rect{opacity:1;animation:ax-bar .36s ease-in-out infinite}
 .ax-speak .ax-mouth rect:nth-child(2){animation-delay:.08s}.ax-speak .ax-mouth rect:nth-child(3){animation-delay:.16s}.ax-speak .ax-mouth rect:nth-child(4){animation-delay:.05s}
 
