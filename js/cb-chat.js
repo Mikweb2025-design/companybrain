@@ -1,30 +1,33 @@
 /* SPDX-License-Identifier: AGPL-3.0-or-later
- * Axon: chat assistant. Every answer comes from /api/ask, /api/decisions or /api/checks,
+ * {name}: chat assistant. Every answer comes from /api/ask, /api/decisions or /api/checks,
  * so it only ever says what the user's own documents say, with the source attached. */
 (function (root) {
   'use strict';
   var L = root.CBI.lang;
   var C = {
-    it: { sub: 'legge solo i tuoi documenti', hello: 'Ciao, sono Axon. Chiedimi di prezzi, referenti, decisioni o scadenze: rispondo solo con quello che c’è nei tuoi documenti, sempre con la fonte.',
-      who: 'Sono Axon, l’assistente di Company Brain. Non invento nulla: cerco nei file a cui hai già accesso e ti indico dove l’ho trovato.',
+    it: { set: 'Impostazioni', set_name: 'Nome', set_look: 'Aspetto', set_save: 'Salva', set_reset: 'Ripristina', set_hint: 'Cambia nome e aspetto del tuo assistente. Resta salvato su questo browser.', sub: 'legge solo i tuoi documenti', hello: 'Ciao, sono {name}. Chiedimi di prezzi, referenti, decisioni o scadenze: rispondo solo con quello che c’è nei tuoi documenti, sempre con la fonte.',
+      who: 'Sono {name}, l’assistente di Company Brain. Non invento nulla: cerco nei file a cui hai già accesso e ti indico dove l’ho trovato.',
       help: 'Posso: rispondere a domande sui documenti, elencare le scadenze («scadenze»), segnalare contraddizioni e duplicati («controlli») e ricordarti le decisioni prese («ultime decisioni»).',
-      thanks: 'Di niente. Chiedi pure.', ph: 'Scrivi ad Axon…', send: 'Invia', open: 'Parla con Axon', close: 'Chiudi', voice: 'Voce', none: 'Non ho trovato niente nei documenti su questo. Prova con altre parole o un nome preciso.',
+      thanks: 'Di niente. Chiedi pure.', ph: 'Scrivi ad {name}…', send: 'Invia', open: 'Parla con {name}', close: 'Chiudi', voice: 'Voce', none: 'Non ho trovato niente nei documenti su questo. Prova con altre parole o un nome preciso.',
       src: 'Fonti', gal: 'Nella galassia', full: 'Apri la pagina completa', ai: 'Riformula con l’AI', aiwait: 'Sto rileggendo le fonti…', aifail: 'L’AI non ha risposto: restano le fonti.', ref: 'Referente', dl: 'Ecco le prossime scadenze:', dlnone: 'Nessuna scadenza nei prossimi sei mesi.',
-      chk: 'Dai controlli di coerenza:', chkok: 'Nessuna contraddizione, duplicato o documento superato. Tutto in ordine.', conf: 'contraddizioni', dup: 'duplicati', stale: 'documenti forse superati', see: 'Vedi i controlli', dec: 'Le decisioni più recenti:', decnone: 'Non ho trovato decisioni nei documenti.', hint: 'Chiedi ad Axon', c1: 'Scadenze', c2: 'Controlli', c3: 'Ultime decisioni', err: 'Qualcosa non ha funzionato. Riprova.', online: 'online' },
-    de: { sub: 'liest nur deine Dokumente', hello: 'Hallo, ich bin Axon. Frag mich nach Preisen, Ansprechpartnern, Entscheidungen oder Fristen: Ich antworte nur mit dem, was in deinen Dokumenten steht, immer mit Quelle.',
-      who: 'Ich bin Axon, der Assistent von Company Brain. Ich erfinde nichts: Ich suche in den Dateien, auf die du ohnehin Zugriff hast, und zeige dir die Fundstelle.',
+      chk: 'Dai controlli di coerenza:', chkok: 'Nessuna contraddizione, duplicato o documento superato. Tutto in ordine.', conf: 'contraddizioni', dup: 'duplicati', stale: 'documenti forse superati', see: 'Vedi i controlli', dec: 'Le decisioni più recenti:', decnone: 'Non ho trovato decisioni nei documenti.', hint: 'Chiedi ad {name}', c1: 'Scadenze', c2: 'Controlli', c3: 'Ultime decisioni', err: 'Qualcosa non ha funzionato. Riprova.', online: 'online' },
+    de: { set: 'Einstellungen', set_name: 'Name', set_look: 'Aussehen', set_save: 'Speichern', set_reset: 'Zurücksetzen', set_hint: 'Ändere Name und Aussehen deines Assistenten. Wird in diesem Browser gespeichert.', sub: 'liest nur deine Dokumente', hello: 'Hallo, ich bin {name}. Frag mich nach Preisen, Ansprechpartnern, Entscheidungen oder Fristen: Ich antworte nur mit dem, was in deinen Dokumenten steht, immer mit Quelle.',
+      who: 'Ich bin {name}, der Assistent von Company Brain. Ich erfinde nichts: Ich suche in den Dateien, auf die du ohnehin Zugriff hast, und zeige dir die Fundstelle.',
       help: 'Ich kann Fragen zu deinen Dokumenten beantworten, Fristen auflisten („Fristen“), Widersprüche und Duplikate melden („Prüfung“) und an getroffene Entscheidungen erinnern („letzte Entscheidungen“).',
-      thanks: 'Gern. Frag einfach.', ph: 'Schreib Axon…', send: 'Senden', open: 'Mit Axon sprechen', close: 'Schließen', voice: 'Stimme', none: 'Dazu habe ich in den Dokumenten nichts gefunden. Versuch andere Wörter oder einen genauen Namen.',
+      thanks: 'Gern. Frag einfach.', ph: 'Schreib {name}…', send: 'Senden', open: 'Mit {name} sprechen', close: 'Schließen', voice: 'Stimme', none: 'Dazu habe ich in den Dokumenten nichts gefunden. Versuch andere Wörter oder einen genauen Namen.',
       src: 'Quellen', gal: 'In der Galaxie', full: 'Ganze Seite öffnen', ai: 'Mit KI umformulieren', aiwait: 'Ich lese die Quellen nochmal…', aifail: 'Die KI hat nicht geantwortet: die Quellen bleiben.', ref: 'Ansprechpartner', dl: 'Das sind die nächsten Fristen:', dlnone: 'Keine Fristen in den nächsten sechs Monaten.',
-      chk: 'Aus der Konsistenzprüfung:', chkok: 'Keine Widersprüche, Duplikate oder veralteten Dokumente. Alles in Ordnung.', conf: 'Widersprüche', dup: 'Duplikate', stale: 'vermutlich veraltete Dokumente', see: 'Prüfung ansehen', dec: 'Die jüngsten Entscheidungen:', decnone: 'Ich habe keine Entscheidungen in den Dokumenten gefunden.', hint: 'Frag Axon', c1: 'Fristen', c2: 'Prüfung', c3: 'Letzte Entscheidungen', err: 'Das hat nicht geklappt. Bitte erneut versuchen.', online: 'online' },
-    en: { sub: 'reads only your documents', hello: 'Hi, I’m Axon. Ask me about prices, contacts, decisions or deadlines: I only answer from what is in your documents, always with the source.',
-      who: 'I’m Axon, the Company Brain assistant. I don’t make things up: I search the files you can already open and show you where I found it.',
+      chk: 'Aus der Konsistenzprüfung:', chkok: 'Keine Widersprüche, Duplikate oder veralteten Dokumente. Alles in Ordnung.', conf: 'Widersprüche', dup: 'Duplikate', stale: 'vermutlich veraltete Dokumente', see: 'Prüfung ansehen', dec: 'Die jüngsten Entscheidungen:', decnone: 'Ich habe keine Entscheidungen in den Dokumenten gefunden.', hint: 'Frag {name}', c1: 'Fristen', c2: 'Prüfung', c3: 'Letzte Entscheidungen', err: 'Das hat nicht geklappt. Bitte erneut versuchen.', online: 'online' },
+    en: { set: 'Settings', set_name: 'Name', set_look: 'Look', set_save: 'Save', set_reset: 'Reset', set_hint: 'Change your assistant’s name and look. Saved in this browser.', sub: 'reads only your documents', hello: 'Hi, I’m {name}. Ask me about prices, contacts, decisions or deadlines: I only answer from what is in your documents, always with the source.',
+      who: 'I’m {name}, the Company Brain assistant. I don’t make things up: I search the files you can already open and show you where I found it.',
       help: 'I can answer questions about your documents, list deadlines (“deadlines”), flag contradictions and duplicates (“checks”) and recall past decisions (“latest decisions”).',
-      thanks: 'You’re welcome. Ask away.', ph: 'Write to Axon…', send: 'Send', open: 'Talk to Axon', close: 'Close', voice: 'Voice', none: 'I found nothing about that in the documents. Try other words or an exact name.',
+      thanks: 'You’re welcome. Ask away.', ph: 'Write to {name}…', send: 'Send', open: 'Talk to {name}', close: 'Close', voice: 'Voice', none: 'I found nothing about that in the documents. Try other words or an exact name.',
       src: 'Sources', gal: 'In the galaxy', full: 'Open the full page', ai: 'Rephrase with AI', aiwait: 'Rereading the sources…', aifail: 'The AI did not answer: the sources remain.', ref: 'Contact', dl: 'Here are the next deadlines:', dlnone: 'No deadlines in the next six months.',
-      chk: 'From the consistency checks:', chkok: 'No contradictions, duplicates or outdated documents. All good.', conf: 'contradictions', dup: 'duplicates', stale: 'possibly outdated documents', see: 'See the checks', dec: 'The most recent decisions:', decnone: 'I found no decisions in the documents.', hint: 'Ask Axon', c1: 'Deadlines', c2: 'Checks', c3: 'Latest decisions', err: 'Something went wrong. Please try again.', online: 'online' },
+      chk: 'From the consistency checks:', chkok: 'No contradictions, duplicates or outdated documents. All good.', conf: 'contradictions', dup: 'duplicates', stale: 'possibly outdated documents', see: 'See the checks', dec: 'The most recent decisions:', decnone: 'I found no decisions in the documents.', hint: 'Ask {name}', c1: 'Deadlines', c2: 'Checks', c3: 'Latest decisions', err: 'Something went wrong. Please try again.', online: 'online' },
   };
-  function c(k) { return (C[L] || C.en)[k] || C.en[k] || k; }
+  var A = { name: 'Neural Assist', look: 'nora' };
+  try { var sv = JSON.parse(localStorage.getItem('cb-assistant') || '{}'); if (sv.name) A.name = String(sv.name).slice(0, 24); if (sv.look) A.look = sv.look; } catch (e) { /* ignore */ }
+  var nameEl;
+  function c(k) { return String((C[L] || C.en)[k] || C.en[k] || k).split('{name}').join(A.name); }
 
   var X, box, msgs, input, face, headFace, launcher, hint, voiceOn = false, busy = false, lastQ = '';
   try { voiceOn = localStorage.getItem('cb-voice') === '1'; } catch (e) { /* ignore */ }
@@ -146,11 +149,44 @@
     if (!msgs.childNodes.length) say(c('hello'));
     setTimeout(function () { input.focus(); }, 80);
   }
+  function toggleSettings() {
+    if (box.classList.toggle('setting')) buildSettings();
+    else { var o = box.querySelector('.ax-set'); if (o) o.remove(); }
+  }
+  function buildSettings() {
+    var old = box.querySelector('.ax-set'); if (old) old.remove();
+    var pick = root.CBAvatar.current(), nm = X.h('input', { class: 'ax-in', type: 'text', maxlength: '24', value: A.name, 'aria-label': c('set_name') });
+    var grid = X.h('div', { class: 'ax-looks', role: 'radiogroup', 'aria-label': c('set_look') });
+    root.CBAvatar.looks.forEach(function (id) {
+      var b = X.h('button', { type: 'button', class: 'ax-look' + (id === pick ? ' on' : ''), role: 'radio', 'aria-checked': id === pick ? 'true' : 'false', 'aria-label': id, onclick: function () {
+        pick = id; Array.prototype.forEach.call(grid.children, function (g) { g.classList.toggle('on', g === b); g.setAttribute('aria-checked', g === b ? 'true' : 'false'); }); } }, [root.CBAvatar.thumb(id, 56)]);
+      grid.appendChild(b);
+    });
+    function save() {
+      A.name = (nm.value || '').trim().slice(0, 24) || 'Neural Assist'; A.look = pick;
+      try { localStorage.setItem('cb-assistant', JSON.stringify({ name: A.name, look: A.look })); } catch (e) { /* ignore */ }
+      root.CBAvatar.setLook(pick); apply(); box.classList.remove('setting'); var o = box.querySelector('.ax-set'); if (o) o.remove();
+    }
+    var panel = X.h('form', { class: 'ax-set', onsubmit: function (e) { e.preventDefault(); save(); } }, [
+      X.h('p', { text: c('set_hint') }),
+      X.h('label', {}, [X.h('span', { text: c('set_name') }), nm]),
+      X.h('div', {}, [X.h('span', { class: 'ax-lbl', text: c('set_look') }), grid]),
+      X.h('div', { class: 'ax-setrow' }, [X.h('button', { class: 'ax-act pri', type: 'submit', text: c('set_save') }), X.h('button', { class: 'ax-act', type: 'button', text: c('set_reset'), onclick: function () { nm.value = 'Neural Assist'; grid.firstChild.click(); } })]),
+    ]);
+    box.insertBefore(panel, msgs);
+    setTimeout(function () { nm.focus(); nm.select(); }, 50);
+  }
+  function apply() {
+    if (nameEl) nameEl.textContent = A.name;
+    if (launcher) { launcher.title = c('open'); launcher.setAttribute('aria-label', c('open')); }
+    if (input) { input.placeholder = c('ph'); }
+    if (hint) hint.textContent = c('hint');
+  }
   function close() { box.classList.remove('on'); launcher.classList.remove('off'); if (root.speechSynthesis) root.speechSynthesis.cancel(); setFace('idle'); }
 
   function init(ctx) {
     X = ctx;
-    face = root.CBAvatar.make(54); headFace = root.CBAvatar.make(40);
+    face = root.CBAvatar.make(54); headFace = root.CBAvatar.make(46);
     launcher = X.h('button', { class: 'ax-launch', type: 'button', 'aria-label': c('open'), title: c('open'), onclick: open }, [face.el]);
     var seen = false; try { seen = localStorage.getItem('cb-hint') === '1'; } catch (e) { /* ignore */ }
     if (!seen) hint = X.h('div', { class: 'ax-hint', text: c('hint') });
@@ -160,10 +196,11 @@
       voiceOn = !voiceOn; voice.classList.toggle('on', voiceOn); voice.setAttribute('aria-pressed', voiceOn ? 'true' : 'false');
       try { localStorage.setItem('cb-voice', voiceOn ? '1' : '0'); } catch (e) { /* ignore */ }
       if (!voiceOn && root.speechSynthesis) root.speechSynthesis.cancel(); } }, [X.h('span', { html: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>' })]);
+    var gear = X.h('button', { class: 'ax-ico', type: 'button', title: c('set'), 'aria-label': c('set'), onclick: toggleSettings }, [X.h('span', { html: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>' })]);
     var x = X.h('button', { class: 'ax-ico', type: 'button', 'aria-label': c('close'), title: c('close'), onclick: close, text: '×' });
     var chips = X.h('div', { class: 'ax-chips' }, [[c('c1'), function () { send(c('c1')); }], [X.t('ex2'), function () { send(X.t('ex2')); }], [c('c2'), function () { send(c('c2')); }], [c('c3'), function () { send(c('c3')); }]].map(function (a) { return X.h('button', { type: 'button', class: 'ax-chip', text: a[0], onclick: a[1] }); }));
-    box = X.h('section', { class: 'ax-panel', role: 'dialog', 'aria-label': 'Axon' }, [
-      X.h('header', { class: 'ax-top' }, [headFace.el, X.h('div', { class: 'ax-id' }, [X.h('strong', { text: 'Axon' }), X.h('small', {}, [X.h('i', { class: 'ax-led' }), c('sub')])]), voice, x]),
+    box = X.h('section', { class: 'ax-panel', role: 'dialog', 'aria-label': 'Assistant' }, [
+      X.h('header', { class: 'ax-top' }, [headFace.el, X.h('div', { class: 'ax-id' }, [(nameEl = X.h('strong', { text: A.name })), X.h('small', {}, [X.h('i', { class: 'ax-led' }), c('sub')])]), gear, voice, x]),
       msgs, chips,
       X.h('form', { class: 'ax-form', onsubmit: function (e) { e.preventDefault(); send(input.value); } }, [input, X.h('button', { class: 'ax-send', type: 'submit', 'aria-label': c('send') }, [X.h('span', { html: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15M13 6l6 6-6 6"/></svg>' })])]),
     ]);

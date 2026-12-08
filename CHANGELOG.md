@@ -1,7 +1,7 @@
 # Changelog
 
 ## 0.2.0
-- Axon, the chat assistant: a cybernetic avatar (animated SVG, eyes follow the cursor, thinking/speaking states) that answers from your documents with sources, lists deadlines, decisions and consistency checks, and can read answers aloud (browser voice, off by default).
+- Neural Assist, the chat assistant: a realistic cybernetic character (four portraits plus an abstract orb; the name and look are changeable in its settings; status ring for thinking/speaking, follows the cursor) that answers from your documents with sources, lists deadlines, decisions and consistency checks, and can read answers aloud (browser voice, off by default).
 - New editorial look: serif type, mono labels, one accent colour, no cards or gradients.
 
 ## 0.1.0

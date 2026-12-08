@@ -196,7 +196,7 @@
 .cb-saved{font-size:14px}
 @media(prefers-reduced-motion:reduce){.cb-root *{animation:none!important;transition:none!important}}
 
-/* ===== Axon: cybernetic assistant ===== */
+/* ===== Neural Assist: chat assistant ===== */
 .ax{display:inline-block;line-height:0;flex:none}
 .ax svg{width:100%;height:100%;overflow:visible}
 .ax .ax-arc{fill:none;stroke:var(--cb-ink,#15181c);stroke-width:5;stroke-linecap:round;transform-box:fill-box;transform-origin:center}
@@ -212,6 +212,15 @@
 @keyframes ax-blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
 @keyframes ax-scan{0%{transform:translateX(0);opacity:1}100%{transform:translateX(72px);opacity:1}}
 @keyframes ax-bar{0%,100%{transform:scaleY(1)}50%{transform:scaleY(3.4)}}
+.ax-photo{position:relative;border-radius:50%}
+.ax-photo .ax-rg{position:absolute;inset:0;width:100%;height:100%}
+.ax-photo .ax-ph{position:absolute;inset:9.5%;width:81%;height:81%;border-radius:50%;object-fit:cover;transition:transform .14s ease-out;background:#d9d6d0}
+.ax-photo .ax-arc{stroke-width:4.5}
+.ax-photo .ax-eq{position:absolute;right:-1%;bottom:2%;display:none;gap:2px;align-items:flex-end;height:30%;padding:15% 13%;box-sizing:content-box;background:#101215;border-radius:30%;line-height:0}
+.ax-photo .ax-eq i{width:2px;height:6px;background:#ff7a2f;border-radius:1px;transform-origin:bottom;animation:ax-bar .36s ease-in-out infinite}
+.ax-photo .ax-eq i:nth-child(2){animation-delay:.1s}.ax-photo .ax-eq i:nth-child(3){animation-delay:.2s}
+.ax-photo.ax-speak .ax-eq{display:flex}
+.ax-photo.ax-think .ax-ph{filter:saturate(.7) brightness(.96)}
 .ax-think .ax-ring{animation-duration:2.4s}
 .ax-think .ax-eye{animation:none;transform:scaleY(.3);opacity:.8}
 .ax-think .ax-scan{animation:ax-scan .8s linear infinite alternate}
@@ -270,3 +279,16 @@
 .ax-send:hover{background:var(--cb-accent);border-color:var(--cb-accent)}
 @media (max-width:560px){.ax-panel{right:0;bottom:0;width:100vw;max-width:100vw;height:calc(100vh - 56px);border-radius:var(--cb-r) var(--cb-r) 0 0;border-width:2px 0 0}.ax-launch{right:14px;bottom:14px}.ax-hint{right:104px;bottom:32px}}
 @media (prefers-reduced-motion:reduce){.ax *,.ax-panel,.ax-hint{animation:none!important}}
+
+/* assistant settings */
+.ax-set{flex:1;overflow-y:auto;padding:16px 14px;display:flex;flex-direction:column;gap:14px}
+.ax-set p{margin:0;color:var(--cb-soft);font-size:13px}
+.ax-set label>span,.ax-set .ax-lbl{display:block;margin-bottom:6px;font:700 11px var(--cb-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--cb-soft)}
+.ax-looks{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.ax-look{padding:4px;border:2px solid var(--cb-line);border-radius:var(--cb-r);background:none;cursor:pointer;display:grid;place-items:center}
+.ax-look .ax{width:100%!important;height:auto!important;aspect-ratio:1}
+.ax-look:hover{border-color:var(--cb-soft)}.ax-look.on{border-color:var(--cb-accent);box-shadow:3px 3px 0 var(--cb-accent)}
+.ax-setrow{display:flex;gap:8px;margin-top:auto}
+.ax-set .ax-act.pri{background:var(--cb-ink);color:var(--cb-paper)}
+.ax-panel.setting .ax-msgs,.ax-panel.setting .ax-chips,.ax-panel.setting .ax-form{display:none}
+.ax-id strong{text-transform:none;letter-spacing:.02em}

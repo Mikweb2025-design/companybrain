@@ -7,7 +7,7 @@
 * **Decision memory**: decisions, approvals and agreements as a searchable timeline, each with its sentence and file. Upcoming deadlines (“läuft aus am…”, “scadenza…”, “renewal…”) next to it.
 * **Checks**: the same price / notice period / fee with different values in documents about one topic, identical duplicates, and price lists or manuals untouched for two years.
 * **Handover book**: before holidays or when leaving, one click writes a Markdown handover (projects, recent work, deadlines, decisions, people) into your Files.
-* **Axon**: a chat assistant with a modern cybernetic avatar. Ask in plain words; it answers from your documents with sources, lists deadlines and decisions, flags contradictions, and can read answers aloud.
+* **Neural Assist**: a chat assistant with a realistic cybernetic character (rename it and pick one of five looks in its settings). Ask in plain words; it answers from your documents with sources, lists deadlines and decisions, flags contradictions, and can read answers aloud.
 * **Galaxy**: folders are constellations, documents are stars, shared rare terms are light between them. Search, fly, and watch the sources of an answer light up.
 
 ## Privacy and permissions
@@ -41,3 +41,6 @@ bin/deploy.sh user@host    # install into a Nextcloud AIO container over ssh
 ```
 
 AGPL-3.0-or-later.
+
+## Credits
+The assistant portraits in `img/` are AI-generated synthetic images of people who do not exist (FLUX.2 klein, run locally).
