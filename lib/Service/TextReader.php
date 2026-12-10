@@ -80,14 +80,19 @@ class TextReader {
 			@unlink($tmp);
 			return null;
 		}
-		stream_copy_to_stream($in, $out);
+		stream_copy_to_stream($in, $out, 64 * 1048576);
 		fclose($in);
 		fclose($out);
 		return $tmp;
 	}
 
+	/** seconds pdftotext may run before it is killed (public so tests can shorten it) */
+	public static int $pdfTimeout = 40;
+	/** test hook: path of a pdftotext replacement */
+	public static ?string $pdfBinary = null;
+
 	private function pdf(File $file): ?string {
-		$bin = self::binary('pdftotext');
+		$bin = self::$pdfBinary ?? self::binary('pdftotext');
 		if ($bin === null) {
 			return null;
 		}
@@ -96,18 +101,63 @@ class TextReader {
 			return null;
 		}
 		try {
-			$p = proc_open([$bin, '-enc', 'UTF-8', '-l', '80', '-q', $tmp, '-'], [1 => ['pipe', 'w'], 2 => ['file', '/dev/null', 'w']], $pipes);
-			if (!is_resource($p)) {
-				return null;
-			}
-			stream_set_timeout($pipes[1], 40);
-			$out = (string)stream_get_contents($pipes[1], 800000);
-			fclose($pipes[1]);
-			proc_close($p);
-			return $out;
+			return self::runLimited([$bin, '-enc', 'UTF-8', '-l', '80', '-q', $tmp, '-'], self::$pdfTimeout, 800000);
 		} finally {
 			@unlink($tmp);
 		}
+	}
+
+	/** Runs a helper with a hard wall-clock limit, a memory ceiling (ulimit) and an output cap; the process is killed when it overruns. */
+	public static function runLimited(array $cmd, int $seconds, int $maxOut): ?string {
+		$wrapped = array_merge(['/bin/sh', '-c', 'ulimit -v 3000000 2>/dev/null; exec "$0" "$@"'], $cmd);
+		$p = @proc_open($wrapped, [1 => ['pipe', 'w'], 2 => ['file', '/dev/null', 'w']], $pipes);
+		if (!is_resource($p)) {
+			return null;
+		}
+		stream_set_blocking($pipes[1], false);
+		$out = '';
+		$deadline = microtime(true) + $seconds;
+		$timedOut = false;
+		while (true) {
+			$chunk = fread($pipes[1], 65536);
+			if ($chunk !== false && $chunk !== '') {
+				$out .= $chunk;
+				if (strlen($out) >= $maxOut) {
+					break;
+				}
+				continue;
+			}
+			if (!proc_get_status($p)['running']) {
+				$out .= (string)stream_get_contents($pipes[1]);
+				break;
+			}
+			if (microtime(true) > $deadline) {
+				$timedOut = true;
+				break;
+			}
+			usleep(20000);
+		}
+		fclose($pipes[1]);
+		$status = proc_get_status($p);
+		if ($status['running']) {
+			proc_terminate($p, 9);
+			if ($status['pid'] > 0 && function_exists('posix_kill')) {
+				@posix_kill($status['pid'], 9);
+			}
+		}
+		proc_close($p);
+		return $timedOut ? null : substr($out, 0, $maxOut);
+	}
+
+	/** One entry of a zip, inflated at most $max bytes (a zip bomb costs us $max bytes, never more). */
+	private static function entry(\ZipArchive $z, string $name, int $max): ?string {
+		$h = $z->getStream($name);
+		if (!is_resource($h)) {
+			return null;
+		}
+		$d = stream_get_contents($h, $max);
+		fclose($h);
+		return $d === false ? null : $d;
 	}
 
 	private function zip(File $file, string $e): ?string {
@@ -122,6 +172,10 @@ class TextReader {
 			$z = new \ZipArchive();
 			if ($z->open($tmp) !== true) {
 				return null;
+			}
+			if ($z->numFiles > 20000) {
+				$z->close();
+				return null; // not a normal office document
 			}
 			$parts = [];
 			if ($e === 'docx') {
@@ -139,8 +193,8 @@ class TextReader {
 			}
 			$text = '';
 			foreach ($parts as $p) {
-				$x = $z->getFromName($p);
-				if ($x !== false) {
+				$x = self::entry($z, $p, 6 * 1048576);
+				if ($x !== null) {
 					$text .= self::stripTags($x) . "\n";
 				}
 				if (strlen($text) > 600000) {

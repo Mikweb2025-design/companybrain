@@ -25,7 +25,9 @@ class Memory {
 		if ($owner !== null) {
 			$qb->andWhere($qb->expr()->eq('d.owner', $qb->createNamedParameter($owner)));
 		}
-		return $this->db->select($qb);
+		$rows = $this->db->select($qb);
+		$ok = $this->search->allowed($uid, array_map(static fn ($r) => (int)$r['file_id'], $rows)); // live check: the index may be stale
+		return array_values(array_filter($rows, static fn ($r) => isset($ok[(int)$r['file_id']])));
 	}
 
 	/** @return array<int,array<string,mixed>> newest first */

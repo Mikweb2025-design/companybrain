@@ -8,6 +8,7 @@ declare(strict_types=1);
 namespace OCA\CompanyBrain\Command;
 
 use OCA\CompanyBrain\Service\Handover as HandoverService;
+use OCP\IUserManager;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputInterface;
@@ -15,7 +16,7 @@ use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
 
 class Handover extends Command {
-	public function __construct(private HandoverService $handover) {
+	public function __construct(private HandoverService $handover, private IUserManager $users) {
 		parent::__construct();
 	}
 
@@ -26,6 +27,10 @@ class Handover extends Command {
 	}
 
 	protected function execute(InputInterface $in, OutputInterface $out): int {
+		if (!$this->users->userExists((string)$in->getArgument('user'))) {
+			$out->writeln('<error>unknown user</error>');
+			return 1;
+		}
 		$h = $this->handover->build((string)$in->getArgument('user'), (string)$in->getOption('lang'), (string)$in->getOption('to'));
 		if ($in->getOption('print')) {
 			$out->writeln($h['markdown']);

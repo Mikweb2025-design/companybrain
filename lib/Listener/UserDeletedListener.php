@@ -10,7 +10,6 @@ namespace OCA\CompanyBrain\Listener;
 use OCA\CompanyBrain\AppInfo\Application;
 use OCA\CompanyBrain\Service\Db;
 use OCA\CompanyBrain\Service\Indexer;
-use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use OCP\IConfig;
@@ -26,9 +25,7 @@ class UserDeletedListener implements IEventListener {
 			return;
 		}
 		$uid = $event->getUser()->getUID();
-		$qb = $this->db->conn()->getQueryBuilder();
-		$qb->delete('cb_access')->where($qb->expr()->eq('uid', $qb->createNamedParameter($uid, IQueryBuilder::PARAM_STR)))->executeStatement();
-		$this->db->collectGarbage();
+		$this->db->forgetUser($uid);
 		$users = array_values(array_diff($this->indexer->activeUsers(), [$uid]));
 		$this->config->setAppValue(Application::APP_ID, 'users', json_encode($users));
 	}

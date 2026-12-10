@@ -30,6 +30,8 @@ class Handover {
 		$qb->select('d.file_id', 'd.name', 'd.mtime', 'd.owner', 'd.top', 'a.folder')->from('cb_docs', 'd')
 			->innerJoin('d', 'cb_access', 'a', $qb->expr()->eq('a.file_id', 'd.file_id'))->where($qb->expr()->eq('a.uid', $qb->createNamedParameter($uid)))->orderBy('d.mtime', 'DESC');
 		$docs = $this->db->select($qb);
+		$ok = $this->search->allowed($uid, array_map(static fn ($d) => (int)$d['file_id'], $docs)); // live check: the index may be stale
+		$docs = array_values(array_filter($docs, static fn ($d) => isset($ok[(int)$d['file_id']])));
 		$mine = array_values(array_filter($docs, static fn ($d) => $d['owner'] === $uid));
 		$base = count($mine) >= 5 ? $mine : $docs;
 		$ownerOnly = count($mine) >= 5 ? $uid : null;
@@ -98,7 +100,7 @@ class Handover {
 
 	private function markdown(array $h): string {
 		$l = self::L[$h['lang']];
-		$e = static fn (string $s) => str_replace(["\n", '|'], [' ', '/'], $s);
+		$e = static fn (string $s) => str_replace(["\n", "\r", '|', '[', ']', '<', '>'], [' ', ' ', '/', '⟦', '⟧', '‹', '›'], $s);
 		$o = '# ' . $l['title'] . ' — ' . $h['date'] . "\n\n**" . $l['from'] . ':** ' . $h['from'] . ($h['to'] !== '' ? '  \n**' . $l['to'] . ':** ' . $e($h['to']) : '') . "\n";
 		if ($h['note'] !== '') {
 			$o .= "\n> **" . $l['note'] . ':** ' . $e($h['note']) . "\n";
@@ -131,13 +133,24 @@ class Handover {
 		return $o . "\n---\n*" . $l['gen'] . ' ' . $h['date'] . '. ' . $l['check'] . "*\n";
 	}
 
-	/** Writes the book into the user's Files and returns its link. */
+	/** Writes the book into the user's OWN Files ("Company Brain" folder owned by the user, never a share from somebody else) and returns its link. */
 	public function save(string $uid, array $h): array {
 		$home = $this->root->getUserFolder($uid);
-		try {
-			$dir = $home->get('Company Brain');
-		} catch (NotFoundException) {
-			$dir = $home->newFolder('Company Brain');
+		$dir = null;
+		foreach (['Company Brain', 'Company Brain (handover)'] as $folderName) {
+			try {
+				$d = $home->get($folderName);
+			} catch (NotFoundException) {
+				$dir = $home->newFolder($folderName);
+				break;
+			}
+			if ($d instanceof \OCP\Files\Folder && $d->getOwner()?->getUID() === $uid && $d->isCreatable()) {
+				$dir = $d;
+				break;
+			}
+		}
+		if ($dir === null) {
+			throw new \RuntimeException('no own folder available for the handover book');
 		}
 		$base = self::L[$h['lang']]['title'] . '-' . $h['date'];
 		$name = $base . '.md';
@@ -145,6 +158,6 @@ class Handover {
 			$name = $base . '-' . $i . '.md';
 		}
 		$f = $dir->newFile($name, $h['markdown']);
-		return ['name' => $name, 'path' => 'Company Brain/' . $name, 'url' => $this->search->link($f->getId())];
+		return ['name' => $name, 'path' => $dir->getName() . '/' . $name, 'url' => $this->search->link($f->getId())];
 	}
 }

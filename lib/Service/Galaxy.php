@@ -21,6 +21,8 @@ class Galaxy {
 			->innerJoin('d', 'cb_access', 'a', $qb->expr()->eq('a.file_id', 'd.file_id'))->where($qb->expr()->eq('a.uid', $qb->createNamedParameter($uid)))
 			->orderBy('d.mtime', 'DESC')->setMaxResults($limit);
 		$rows = $this->db->select($qb);
+		$ok = $this->search->allowed($uid, array_map(static fn ($r) => (int)$r['file_id'], $rows)); // live check: the index may be stale
+		$rows = array_values(array_filter($rows, static fn ($r) => isset($ok[(int)$r['file_id']])));
 		$clusters = [];
 		$owners = [];
 		$nodes = [];

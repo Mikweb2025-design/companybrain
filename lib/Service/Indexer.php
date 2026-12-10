@@ -21,9 +21,11 @@ use Psr\Log\LoggerInterface;
 /** Builds the index of the files one user can open. Content is stored once per file; visibility per user lives in cb_access. */
 class Indexer {
 	/** bump when tokenizing/extraction changes: every file is read again once */
-	private const VERSION = '4';
+	private const VERSION = '5';
+	/** upper bound of files read per user and run: protects memory and time on huge trees */
+	private const MAX_FILES = 100000;
 
-	public function __construct(private IRootFolder $root, private Db $db, private TextReader $reader, private IConfig $config, private LoggerInterface $logger, private Settings $settings) {
+	public function __construct(private IRootFolder $root, private Db $db, private TextReader $reader, private IConfig $config, private LoggerInterface $logger, private Settings $settings, private Visibility $vis) {
 	}
 
 	private function stamp(File $n): string {
@@ -49,6 +51,8 @@ class Indexer {
 		$t0 = microtime(true);
 		$home = $this->root->getUserFolder($uid);
 		$list = [];
+		$this->uid = $uid;
+		$this->walkCut = false;
 		$this->walk($home, '', 0, $list, $t0, $budget);
 		$seen = [];
 		foreach ($list as [$node, $folder]) {
@@ -101,7 +105,7 @@ class Indexer {
 			}
 		}
 		$this->db->bulk('cb_access', ['uid', 'file_id', 'folder'], $add);
-		if (!$truncated && microtime(true) - $t0 <= $budget) {
+		if (!$truncated && !$this->walkCut && microtime(true) - $t0 <= $budget) {
 			foreach (array_chunk(array_diff(array_keys($existing), array_keys($seen)), 500) as $gone) {
 				$qb = $this->db->conn()->getQueryBuilder();
 				$qb->delete('cb_access')->where($qb->expr()->eq('uid', $qb->createNamedParameter($uid)))
@@ -113,6 +117,8 @@ class Indexer {
 		return ['files' => count($seen), 'indexed' => count(array_intersect_key($seen, $docs)), 'new' => $new, 'truncated' => $truncated, 'seconds' => round(microtime(true) - $t0, 1)];
 	}
 
+	private string $uid = '';
+	private bool $walkCut = false;
 	/** @var array<string,mixed>|null */
 	private ?array $cfgCache = null;
 	/** @var string[] */
@@ -141,13 +147,20 @@ class Indexer {
 		return false;
 	}
 
-	/** @param array<int,array{0:File,1:string}> $out */
-	private function walk(Folder $dir, string $top, int $depth, array &$out, float $t0, float $budget): void {
-		if ($depth > 14 || microtime(true) - $t0 > $budget) {
+	/**
+	 * Collects the files of the user's own tree that may be indexed. $checked = owner whose folders above $dir were already searched for ".nobrain".
+	 * @param array<int,array{0:File,1:string}> $out
+	 */
+	private function walk(Folder $dir, string $top, int $depth, array &$out, float $t0, float $budget, string $checked = ''): void {
+		if ($depth > 14) {
+			return;
+		}
+		if (microtime(true) - $t0 > $budget || count($out) >= self::MAX_FILES) {
+			$this->walkCut = true;
 			return;
 		}
 		try {
-			if ($dir->nodeExists('.nobrain')) {
+			if ($dir->nodeExists(Visibility::MARKER)) {
 				return;
 			}
 			$children = $dir->getDirectoryListing();
@@ -159,17 +172,36 @@ class Indexer {
 			if ($name === '' || $name[0] === '.') {
 				continue;
 			}
+			try {
+				$owner = '';
+				if ($n instanceof Folder || $depth === 0) {
+					$owner = $n->getOwner()?->getUID() ?? '';
+				}
+				$next = $checked;
+				if ($owner !== '' && $owner !== $this->uid && $owner !== $checked) {
+					// the first node of somebody else's tree: a ".nobrain" above it in the owner's tree excludes it too
+					if ($this->vis->ownerMarked($n, $this->uid)) {
+						continue;
+					}
+					$next = $owner;
+				} elseif ($owner === $this->uid) {
+					$next = '';
+				}
+			} catch (\Throwable) {
+				continue;
+			}
 			if ($n instanceof Folder) {
 				if ($this->isExcluded($name)) {
 					continue;
 				}
-				$this->walk($n, $depth === 0 ? $name : $top, $depth + 1, $out, $t0, $budget);
+				$this->walk($n, $depth === 0 ? $name : $top, $depth + 1, $out, $t0, $budget, $next);
 			} elseif ($n instanceof File) {
 				try {
 					$ext = strtolower(pathinfo($name, PATHINFO_EXTENSION));
 					$mb = (int)$this->cfg()['max_mb'];
 					$cap = $mb > 0 ? $mb * 1048576 : $this->reader->maxBytes($name);
-					if (!in_array($ext, $this->off, true) && $this->reader->supports($name, $n->getMimeType()) && $n->getSize() <= $cap) {
+					if (!in_array($ext, $this->off, true) && $this->reader->supports($name, $n->getMimeType()) && $n->getSize() <= $cap
+						&& !$n->isEncrypted() && !Visibility::downloadDenied($n)) {
 						$out[] = [$n, $top];
 					}
 				} catch (\Throwable) {
@@ -182,16 +214,14 @@ class Indexer {
 		$id = $node->getId();
 		$name = $node->getName();
 		$text = $this->reader->read($node) ?? '';
-		$path = trim(dirname($node->getInternalPath()), './');
 		$stem = (string)preg_replace('/[._\-]+/', ' ', pathinfo($name, PATHINFO_FILENAME));
 		$counts = Tokenizer::counts($text);
 		$len = array_sum($counts);
 		foreach (Tokenizer::counts($stem) as $t => $c) {
 			$counts[$t] = ($counts[$t] ?? 0) + 6 * $c;
 		}
-		foreach (Tokenizer::counts(str_replace(['/', '_', '-', '.'], ' ', $path)) as $t => $c) {
-			$counts[$t] = ($counts[$t] ?? 0) + 2 * $c;
-		}
+		// no folder-path terms on purpose: the content is stored once for everybody who may open the file, and the folders above a
+		// shared sub-folder (as the owner sees them) are not something the recipients may learn from the index
 		arsort($counts);
 		$counts = array_slice($counts, 0, 600, true);
 		$surface = [];

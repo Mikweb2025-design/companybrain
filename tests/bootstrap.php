@@ -14,3 +14,10 @@ spl_autoload_register(static function (string $class): void {
 		}
 	}
 });
+
+// stand-ins for the few OCP types the service tests touch (never loaded inside a real Nextcloud)
+if (!interface_exists('OCP\\Files\\Node', false)) {
+	require_once __DIR__ . '/stubs/ocp.php';
+}
+require_once __DIR__ . '/Service/Fakes.php';
+require_once __DIR__ . '/Service/FakeConfig.php';

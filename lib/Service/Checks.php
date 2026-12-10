@@ -39,9 +39,13 @@ class Checks {
 		$qb = $this->db->conn()->getQueryBuilder();
 		$qb->select('d.file_id', 'd.name', 'd.mtime', 'd.owner', 'd.hash', 'd.top', 'd.size')->from('cb_docs', 'd')
 			->innerJoin('d', 'cb_access', 'a', $qb->expr()->eq('a.file_id', 'd.file_id'))->where($qb->expr()->eq('a.uid', $qb->createNamedParameter($uid)));
+		$rows = $this->db->select($qb);
+		$ok = $this->search->allowed($uid, array_map(static fn ($r) => (int)$r['file_id'], $rows)); // live check: the index may be stale
 		$out = [];
-		foreach ($this->db->select($qb) as $r) {
-			$out[(int)$r['file_id']] = $r;
+		foreach ($rows as $r) {
+			if (isset($ok[(int)$r['file_id']])) {
+				$out[(int)$r['file_id']] = $r;
+			}
 		}
 		return $out;
 	}
@@ -66,6 +70,9 @@ class Checks {
 		$facts = [];
 		foreach ($this->db->select($qb) as $r) {
 			[$label, $sentence] = array_pad(explode('|', (string)$r['body'], 2), 2, '');
+			if (!isset($docs[(int)$r['file_id']])) {
+				continue; // not (or no longer) visible to this user
+			}
 			$facts[] = ['file_id' => (int)$r['file_id'], 'key' => (string)$r['label'], 'unit' => (string)$r['unit'], 'value' => (float)$r['value'], 'text' => $sentence, 'label' => $label];
 		}
 		$top = [];

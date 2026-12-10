@@ -20,14 +20,16 @@ use OCA\CompanyBrain\Service\Settings;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
+use OCP\AppFramework\Http\Attribute\UserRateLimit;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IConfig;
 use OCP\IRequest;
 use OCP\IUserSession;
+use Psr\Log\LoggerInterface;
 
 class ApiController extends Controller {
 	public function __construct(IRequest $request, private IUserSession $session, private Indexer $indexer, private Search $search, private Galaxy $galaxy, private Memory $memory,
-		private Checks $checks, private Handover $handover, private Ai $ai, private Db $db, private IConfig $config, private Settings $settings) {
+		private Checks $checks, private Handover $handover, private Ai $ai, private Db $db, private IConfig $config, private Settings $settings, private LoggerInterface $logger) {
 		parent::__construct(Application::APP_ID, $request);
 	}
 
@@ -52,6 +54,7 @@ class ApiController extends Controller {
 
 	/** Runs a slice of the indexing (the client repeats the call while "truncated" is true). */
 	#[NoAdminRequired]
+	#[UserRateLimit(limit: 40, period: 300)]
 	public function index(): JSONResponse {
 		$uid = $this->uid();
 		$this->indexer->activate($uid);
@@ -60,6 +63,7 @@ class ApiController extends Controller {
 	}
 
 	#[NoAdminRequired]
+	#[UserRateLimit(limit: 120, period: 60)]
 	public function ask(string $q = ''): JSONResponse {
 		$q = trim(mb_substr($q, 0, 400));
 		if ($q === '') {
@@ -72,6 +76,7 @@ class ApiController extends Controller {
 
 	/** Phrases an answer with the Nextcloud AI provider from the sources found for $q. */
 	#[NoAdminRequired]
+	#[UserRateLimit(limit: 10, period: 60)]
 	public function ai(string $q = ''): JSONResponse {
 		$uid = $this->uid();
 		if (!$this->settings->aiEnabled() || !$this->ai->available()) {
@@ -93,12 +98,14 @@ class ApiController extends Controller {
 		try {
 			$id = $this->ai->schedule($uid, $this->ai->prompt($q, $src));
 		} catch (\Throwable $e) {
-			return $this->err('AI task failed: ' . $e->getMessage(), Http::STATUS_INTERNAL_SERVER_ERROR);
+			$this->logger->warning('companybrain: AI task could not be scheduled: ' . get_class($e), ['app' => Application::APP_ID]);
+			return $this->err('AI task failed', Http::STATUS_INTERNAL_SERVER_ERROR);
 		}
 		return new JSONResponse(['id' => $id]);
 	}
 
 	#[NoAdminRequired]
+	#[UserRateLimit(limit: 120, period: 60)]
 	public function aiResult(int $id): JSONResponse {
 		return new JSONResponse($this->ai->result($this->uid(), $id));
 	}
@@ -135,6 +142,7 @@ class ApiController extends Controller {
 	}
 
 	#[NoAdminRequired]
+	#[UserRateLimit(limit: 10, period: 300)]
 	public function handoverSave(string $lang = 'en', string $to = '', string $note = ''): JSONResponse {
 		$uid = $this->uid();
 		$h = $this->handover->build($uid, $lang, mb_substr($to, 0, 120), mb_substr($note, 0, 500));

@@ -14,6 +14,7 @@ use OCA\CompanyBrain\Domain\Tokenizer;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\Files\IRootFolder;
 use OCP\Files\Node;
+use OCP\IConfig;
 use OCP\IURLGenerator;
 use OCP\IUserManager;
 
@@ -22,7 +23,7 @@ class Search {
 	/** @var array<string,string> */
 	private array $names = [];
 
-	public function __construct(private Db $db, private IRootFolder $root, private IURLGenerator $urls, private IUserManager $users) {
+	public function __construct(private Db $db, private IRootFolder $root, private IURLGenerator $urls, private IUserManager $users, private Visibility $vis, private IConfig $config) {
 	}
 
 	public function displayName(string $uid): string {
@@ -33,14 +34,14 @@ class Search {
 		return $this->urls->getAbsoluteURL('/index.php/f/' . $fileId);
 	}
 
-	/** The file as the user sees it, or null when the user may not open it (any more). */
+	/** The file as the user sees it, or null when the user may not (or may no longer) be shown it. See Visibility. */
 	public function nodeFor(string $uid, int $fileId): ?Node {
-		try {
-			$n = $this->root->getUserFolder($uid)->getById($fileId);
-			return $n[0] ?? null;
-		} catch (\Throwable) {
-			return null;
-		}
+		return $this->vis->node($uid, $fileId);
+	}
+
+	/** @param int[] $ids @return array<int,true> the ids the user may be shown right now */
+	public function allowed(string $uid, array $ids): array {
+		return $this->vis->allowed($uid, $ids);
 	}
 
 	public function relPath(string $uid, Node $n): string {
@@ -212,6 +213,12 @@ class Search {
 	private function nameMap(): array {
 		if ($this->nameMap === null) {
 			$this->nameMap = [];
+			// matching a name in a text to a user id would let people enumerate accounts: only when the admin allows user enumeration for everybody
+			$c = $this->config;
+			if ($c->getAppValue('core', 'shareapi_allow_share_dialog_user_enumeration', 'yes') !== 'yes' || $c->getAppValue('core', 'shareapi_restrict_user_enumeration_to_group', 'no') === 'yes'
+				|| $c->getAppValue('core', 'shareapi_restrict_user_enumeration_to_phonebook', 'no') === 'yes') {
+				return $this->nameMap;
+			}
 			try {
 				foreach ($this->users->searchDisplayName('', 3000) as $u) {
 					$n = Tokenizer::fold(trim($u->getDisplayName()));

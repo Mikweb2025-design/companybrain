@@ -8,13 +8,14 @@ declare(strict_types=1);
 namespace OCA\CompanyBrain\Command;
 
 use OCA\CompanyBrain\Service\Search;
+use OCP\IUserManager;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
 
 class Ask extends Command {
-	public function __construct(private Search $search) {
+	public function __construct(private Search $search, private IUserManager $users) {
 		parent::__construct();
 	}
 
@@ -24,6 +25,10 @@ class Ask extends Command {
 	}
 
 	protected function execute(InputInterface $in, OutputInterface $out): int {
+		if (!$this->users->userExists((string)$in->getArgument('user'))) {
+			$out->writeln('<error>unknown user</error>');
+			return 1;
+		}
 		$r = $this->search->ask((string)$in->getArgument('user'), (string)$in->getArgument('question'));
 		$out->writeln('terms: ' . implode(', ', $r['terms']));
 		foreach ($r['answer'] as $a) {

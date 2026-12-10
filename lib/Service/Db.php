@@ -56,6 +56,23 @@ class Db {
 		}
 	}
 
+	/** Removes everything stored about these files (visibility rows of every user, text, terms, facts). Used when a file or folder is deleted. @param int[] $ids */
+	public function forgetFiles(array $ids): void {
+		foreach (array_chunk(array_values(array_unique(array_map('intval', $ids))), 500) as $part) {
+			foreach (['cb_access', 'cb_terms', 'cb_text', 'cb_facts', 'cb_docs'] as $t) {
+				$qb = $this->db->getQueryBuilder();
+				$qb->delete($t)->where($qb->expr()->in('file_id', $qb->createNamedParameter($part, IQueryBuilder::PARAM_INT_ARRAY)))->executeStatement();
+			}
+		}
+	}
+
+	/** Removes everything stored for one user (visibility rows, then the content nobody can see any more). */
+	public function forgetUser(string $uid): void {
+		$qb = $this->db->getQueryBuilder();
+		$qb->delete('cb_access')->where($qb->expr()->eq('uid', $qb->createNamedParameter($uid, IQueryBuilder::PARAM_STR)))->executeStatement();
+		$this->collectGarbage();
+	}
+
 	/** drop content nobody can see any more */
 	public function collectGarbage(): int {
 		$a = $this->t('cb_access');
