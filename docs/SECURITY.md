@@ -1,6 +1,6 @@
 # Security
 
-Company Brain reads the documents of a Nextcloud server and answers questions about them. A permission mistake would show one person another person's confidential text, so this document says exactly what the app promises, how it was checked and what is left. Audit of version 0.5.0 (December 2026), run against real Nextcloud 35.0.3 and 32.0.15 containers with several users.
+Company Brain reads the documents of a Nextcloud server and answers questions about them. A permission mistake would show one person another person's confidential text, so this document says exactly what the app promises, how it was checked and what is left. Audit of version 0.5.0 (December 2026), run against real Nextcloud 35.0.3, 32.0.15 and 31.0.14 containers with several users.
 
 Report vulnerabilities privately through GitHub security advisories on the repository.
 
@@ -28,7 +28,7 @@ Actors considered: a normal user probing the API with other users' ids; a former
 All numbers are from `tests/` in this repository. Run them yourself.
 
 * **Unit / service tests** (`php tests/run.php`, no Nextcloud needed): 40 tests, 259 checks. In-memory file system fakes test the visibility rules (revoked share, `.nobrain` in the same folder, two levels up, and in the owner's tree above a shared sub-folder, not readable, encrypted, unknown user, foreign ids); a static audit of every route (admin only where needed, no public pages, CSRF not skipped except for the HTML page, rate limit on expensive routes, no `uid` parameter, no raw SQL outside `Db`, no network calls in PHP or JS); settings validation; AI prompt hardening and task ownership; markdown injection in the handover book; the delete listener; extractor fuzzing (15 hostile inputs, each under 5 s); zip-bomb and hanging-helper handling.
-* **End-to-end on Nextcloud 35.0.3 and 32.0.15** (`tests/e2e`, all green on both: `test_authz.py` 104 checks, `test_extras.py` 15, `test_upgrade.py` 14, `test_encryption.py` 5, `qa_playwright.py` browser QA):
+* **End-to-end on Nextcloud 35.0.3, 32.0.15 and 31.0.14** (`tests/e2e`, all green on each: `test_authz.py` 104 checks, `test_extras.py` 15, `test_upgrade.py` 14, `test_encryption.py` 5, `qa_playwright.py` browser QA):
   * users alice, bob, carol, dave, eve and an admin; folder shares read-only and with edit rights, group share, public link share, single-file share, share with download disabled, files in other users' home that were never shared, a user who never opened the app, a deleted user, a deleted owner;
   * **share revoked, group membership removed, single-file share removed, file moved out of the shared folder, file deleted, `.nobrain` added later, ACL tightened later, all without re-indexing in between**: the previous recipient sees nothing in any view (ask, decisions, deadlines, checks, galaxy, handover, CLI);
   * `.nobrain` in the folder, above a shared sub-folder in the owner's tree, added after indexing; purge verified in all five tables;
@@ -38,7 +38,7 @@ All numbers are from `tests/` in this repository. Run them yourself.
   * hostile files: a docx that inflates to 150 MB, a 3.5 MB text, 200 000 `<script>` tags, indexed in bounded time; rate limit (HTTP 429);
   * server-side encryption (master key): a file indexed before encryption is hidden at once, encrypted files never enter the database;
   * upgrade from the released 0.4.1 package, `occ companybrain:purge`, and `occ app:remove` (tables, migrations and settings are gone, a reinstall starts clean).
-* **XSS**: every HTML string the server sends is built by `Snippet::mark()` (escapes every character, only `<mark>` is ever emitted) or is plain text set with `textContent`; the AI answer is escaped before the citation links are added; a test feeds `<img onerror>` and `<script>`. The page runs under Nextcloud's default CSP (no inline script); no `eval`, no remote scripts, fonts or images; Playwright QA on both versions (all pages, guided tour, assistant, galaxy, decisions, checks, handover, admin settings; light and dark; 390 px wide; hostile file names) found no CSP violation, no console error, no failed request and no warning in `nextcloud.log`.
+* **XSS**: every HTML string the server sends is built by `Snippet::mark()` (escapes every character, only `<mark>` is ever emitted) or is plain text set with `textContent`; the AI answer is escaped before the citation links are added; a test feeds `<img onerror>` and `<script>`. The page runs under Nextcloud's default CSP (no inline script); no `eval`, no remote scripts, fonts or images; Playwright QA on all three versions (all pages, guided tour, assistant, galaxy, decisions, checks, handover, admin settings; light and dark; 390 px wide; hostile file names) found no CSP violation, no console error, no failed request and no warning in `nextcloud.log`.
 * **SQL**: everything goes through the query builder with bound parameters. The only raw SQL is `Db::bulk()` (`?` placeholders, constant column names) and two constant `DELETE ... NOT IN (SELECT ...)` statements.
 
 ## 4. Findings and fixes
