@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.4.1
+- App Store listing: the Italian summary was longer than the store allows (128 characters); shortened. No functional changes.
+
 ## 0.4.0
 - New app shell: sidebar navigation, content centered and always scrollable (the page was cut off before), soft modern surfaces, centered hero, smaller screens get a top bar.
 - Admin settings (Settings > Administration > Company Brain): default assistant name and look, show/hide the chat, allow/forbid the AI rephrase button, maximum file size, excluded folders, disabled file types, background refresh interval, age after which a document counts as outdated, deadline horizon, index statistics and a "re-read all files" button.
