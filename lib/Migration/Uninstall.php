@@ -27,6 +27,9 @@ class Uninstall implements IRepairStep {
 				$this->db->dropTable($t);
 			}
 		}
+		// forget the executed migrations too, otherwise a later reinstall would find "version already applied" and not recreate the tables
+		$qb = $this->db->getQueryBuilder();
+		$qb->delete('migrations')->where($qb->expr()->eq('app', $qb->createNamedParameter('companybrain')))->executeStatement();
 		$this->config->deleteAppValues('companybrain');
 		$this->config->deleteAppFromAllUsers('companybrain');
 		$output->info('Company Brain tables and settings removed');

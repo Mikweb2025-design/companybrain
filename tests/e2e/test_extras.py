@@ -120,6 +120,8 @@ N.occ('config:system:set', 'ratelimit.protection.enabled', '--value=true', '--ty
 codes = [N.api('gfb', 'POST', '/api/ai', {'q': 'zebra'})[0] for _ in range(14)]
 check('AI endpoint is rate limited (429 after 10 calls/min)', 429 in codes and codes.count(200) + codes.count(400) <= 10, codes)
 N.occ('config:system:set', 'ratelimit.protection.enabled', '--value=false', '--type=boolean')
+N.occ('config:system:delete', 'memcache.local')  # APCu would keep a stale class map when the app code is replaced
+N.occ('config:system:delete', 'memcache.distributed')
 
 print('\n%d passed, %d failed' % (len(OK), len(BAD)))
 sys.exit(1 if BAD else 0)

@@ -19,7 +19,7 @@ final class ServicesTest extends TestCase {
 		$c = new FakeConfig();
 		$s = new Settings($c);
 		$d = $s->all();
-		$this->eq(true, $d['ai'], 'AI option defaults to on but still needs an admin-configured provider');
+		$this->eq(false, $d['ai'], 'AI is opt-in: nothing is handed to a provider until an admin switches it on');
 		$this->eq(0, $d['max_mb']);
 		$s->save(['assistant_name' => '<script>x</script>Bot', 'max_mb' => 99999, 'interval_min' => -5, 'stale_months' => 1, 'horizon_days' => 99999, 'assistant_look' => '../../etc/passwd',
 			'exclude' => "ok\n" . str_repeat('x', 200) . "\n<b>t</b>", 'off_types' => 'PDF, .docx; ../../x, a b']);
@@ -32,8 +32,10 @@ final class ServicesTest extends TestCase {
 		$this->eq('nora', $a['assistant_look'], 'look is one of the five known values');
 		$this->eq("ok\nt", $a['exclude'], 'long and tag lines are dropped/cleaned');
 		$this->eq('pdf,docx,a,b', $a['off_types'], 'file types are plain extensions');
+		$this->eq(false, $s->aiEnabled());
+		$s->save(['ai' => 'true']);
+		$this->eq(true, $s->aiEnabled());
 		$s->save(['ai' => 'false']);
-		$this->eq(false, $s->all()['ai']);
 		$this->eq(false, $s->aiEnabled());
 	}
 

@@ -10,6 +10,8 @@ find lib appinfo templates -name '*.php' -print0 | xargs -0 -n1 php -l >/dev/nul
 for f in js/*.js; do node --check "$f"; done
 php tests/run.php >/dev/null
 xmllint --noout appinfo/info.xml
+# the App Store validates info.xml against its schema (element ORDER matters); bin/info.xsd is a copy of https://apps.nextcloud.com/schema/apps/info.xsd
+xmllint --noout --schema bin/info.xsd appinfo/info.xml
 # the App Store rejects summaries longer than 128 characters
 python3 - <<'PY'
 import re,sys

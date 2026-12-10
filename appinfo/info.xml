@@ -27,13 +27,13 @@ Reads PDF (pdftotext), Word/Excel/PowerPoint and OpenDocument, Markdown, text, C
     <category>files</category>
     <category>office</category>
     <category>organization</category>
-    <screenshot>https://raw.githubusercontent.com/Mikweb2025-design/companybrain/main/docs/screenshots/companybrain-0-tour.png</screenshot>
-    <screenshot>https://raw.githubusercontent.com/Mikweb2025-design/companybrain/main/docs/screenshots/companybrain-1-chat.png</screenshot>
-    <screenshot>https://raw.githubusercontent.com/Mikweb2025-design/companybrain/main/docs/screenshots/companybrain-2-galaxy.png</screenshot>
-    <screenshot>https://raw.githubusercontent.com/Mikweb2025-design/companybrain/main/docs/screenshots/companybrain-3-checks.png</screenshot>
     <website>https://github.com/Mikweb2025-design/companybrain</website>
     <bugs>https://github.com/Mikweb2025-design/companybrain/issues</bugs>
     <repository type="git">https://github.com/Mikweb2025-design/companybrain.git</repository>
+    <screenshot small-thumbnail="https://raw.githubusercontent.com/Mikweb2025-design/companybrain/main/docs/screenshots/companybrain-0-tour-v3-thumb.png">https://raw.githubusercontent.com/Mikweb2025-design/companybrain/main/docs/screenshots/companybrain-0-tour-v3.png</screenshot>
+    <screenshot>https://raw.githubusercontent.com/Mikweb2025-design/companybrain/main/docs/screenshots/companybrain-1-chat-v3.png</screenshot>
+    <screenshot>https://raw.githubusercontent.com/Mikweb2025-design/companybrain/main/docs/screenshots/companybrain-2-galaxy-v3.png</screenshot>
+    <screenshot>https://raw.githubusercontent.com/Mikweb2025-design/companybrain/main/docs/screenshots/companybrain-3-checks-v3.png</screenshot>
     <dependencies>
         <php min-version="8.1"/>
         <nextcloud min-version="31" max-version="35"/>
@@ -41,17 +41,17 @@ Reads PDF (pdftotext), Word/Excel/PowerPoint and OpenDocument, Markdown, text, C
     <background-jobs>
         <job>OCA\CompanyBrain\BackgroundJob\IndexJob</job>
     </background-jobs>
+    <repair-steps>
+        <uninstall>
+            <step>OCA\CompanyBrain\Migration\Uninstall</step>
+        </uninstall>
+    </repair-steps>
     <commands>
         <command>OCA\CompanyBrain\Command\Index</command>
         <command>OCA\CompanyBrain\Command\Ask</command>
         <command>OCA\CompanyBrain\Command\Handover</command>
         <command>OCA\CompanyBrain\Command\Purge</command>
     </commands>
-    <repair-steps>
-        <uninstall>
-            <step>OCA\CompanyBrain\Migration\Uninstall</step>
-        </uninstall>
-    </repair-steps>
     <settings>
         <admin>OCA\CompanyBrain\Settings\Admin</admin>
         <admin-section>OCA\CompanyBrain\Settings\AdminSection</admin-section>
