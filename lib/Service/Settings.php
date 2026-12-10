@@ -17,7 +17,7 @@ class Settings {
 		'assistant_name' => 'Neural Assist',
 		'assistant_look' => 'nora',
 		'chat' => true,
-		'ai' => true,
+		'ai' => false, // opt-in: passages are handed to the Nextcloud AI provider only when the admin switches this on
 		'max_mb' => 0,
 		'exclude' => '',
 		'off_types' => '',

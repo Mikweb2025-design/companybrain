@@ -15,9 +15,9 @@
 * **Handover book**: before holidays or when leaving, one click writes a Markdown handover (projects, recent work, people, upcoming deadlines, decisions) into your Files.
 * **Galaxy**: your folders as constellations, documents as stars, similar documents joined by light. Fly through it, search, and watch the sources of an answer light up.
 
-**Permissions first.** Everyone only ever gets documents they can open in Nextcloud, checked again for every answer. Put a file called `.nobrain` into a folder to keep that folder out of the index.
+**Permissions first.** Everyone only ever gets documents they can open in Nextcloud, checked live against your file system in every view (revoked shares, group changes and ACL changes take effect at once). Put a file called `.nobrain` into a folder to keep it out of the index. Encrypted files and shares without download are never indexed. The app contacts no outside service; the optional AI step uses only the provider your admin configured in Nextcloud.
 Reads PDF (pdftotext), Word/Excel/PowerPoint and OpenDocument, Markdown, text, CSV, HTML. German, Italian, English.]]></description>
-    <version>0.4.1</version>
+    <version>0.5.0</version>
     <licence>agpl</licence>
     <author>Company Brain contributors</author>
     <namespace>CompanyBrain</namespace>
@@ -45,7 +45,13 @@ Reads PDF (pdftotext), Word/Excel/PowerPoint and OpenDocument, Markdown, text, C
         <command>OCA\CompanyBrain\Command\Index</command>
         <command>OCA\CompanyBrain\Command\Ask</command>
         <command>OCA\CompanyBrain\Command\Handover</command>
+        <command>OCA\CompanyBrain\Command\Purge</command>
     </commands>
+    <repair-steps>
+        <uninstall>
+            <step>OCA\CompanyBrain\Migration\Uninstall</step>
+        </uninstall>
+    </repair-steps>
     <settings>
         <admin>OCA\CompanyBrain\Settings\Admin</admin>
         <admin-section>OCA\CompanyBrain\Settings\AdminSection</admin-section>

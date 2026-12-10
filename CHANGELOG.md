@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.5.0 - security and privacy audit
+Read docs/SECURITY.md and docs/PRIVACY.md. Recommended update for everybody.
+- **Fixed (high)**: decisions, deadlines, checks, galaxy and the handover book are now re-checked against the live file system for every file, like answers already were. Before, a revoked share, a removed group membership, a moved or deleted file or a tightened team-folder ACL stayed visible there (names, folders, keywords, sentences) until the next index run.
+- **Fixed (high)**: `.nobrain` is honoured in the owner's folder tree too (a shared sub-folder below a marked folder was indexed), and takes effect at once when added later.
+- Shares with download disabled and files encrypted by server-side encryption are no longer indexed or shown.
+- Folder-path words are no longer part of the index (they could reveal folder names above a shared item). Every file is read again once after the update.
+- Deleting a file or folder removes it from the index immediately. Removing the app drops its tables.
+- Hostile files: zip bombs are read through a capped stream, `pdftotext` runs under a hard timeout and memory limit, at most 100 000 files per user and run.
+- AI: off by default (existing installs keep a value that was saved before; check Administration settings), sources are marked as untrusted data in the prompt, only this app's tasks are returned, output capped.
+- Rate limits on index, ask, AI and handover save. The handover book is only written into a folder owned by the user. Person-to-account matching respects the user enumeration setting.
+- New: `occ companybrain:purge <user>|--all`; the occ commands check that the user exists.
+- Tests: 40 service/domain tests (254 checks) and end-to-end permission tests on Nextcloud 35 and 32 (`tests/e2e`). Documentation: SECURITY, PRIVACY, third-party notices.
+
 ## 0.4.1
 - App Store listing: the Italian summary was longer than the store allows (128 characters); shortened. No functional changes.
 

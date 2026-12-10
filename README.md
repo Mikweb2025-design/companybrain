@@ -13,10 +13,15 @@
 
 ## Privacy and permissions
 
-* Only the files a user can open in Nextcloud are ever returned. Visibility is stored per user and **checked again against the file system for every hit**.
-* Only users who opened the app are indexed. A folder containing a file named `.nobrain` is skipped completely.
-* No external service is contacted. The optional AI step uses the text-generation provider your admin configured in Nextcloud (Assistant / Task Processing).
+* **Only files a user can open are shown.** The index records who could open a file when it was read, but that is never trusted on its own: every view (answers, who knows, decisions, deadlines, checks, galaxy, handover book) asks Nextcloud again, for every file, whether the user can open it **right now**. A revoked share, a removed group membership, a tightened team-folder ACL, a moved or deleted file disappears at once, before the next index run.
+* **Only users who opened the app are indexed** (or whom an admin indexes with `occ companybrain:index <user>`). Nobody else's files are read on their behalf.
+* **`.nobrain`**: a folder containing a file named `.nobrain` is skipped completely, including everything below it. The marker is honoured wherever it sits above a file, also in the owner's folder tree when the file reaches you through a share, and also when it is added later (the file is hidden at once and purged on the next run).
+* **Never indexed**: shares with "download" switched off, files encrypted by Nextcloud server-side encryption (their plain text would otherwise land in the database), public-link shares as such (a link grants nothing here; only files in the user's own file tree count), the trash bin and old versions.
+* **Stored in your Nextcloud database**: the plain text of indexed files (first 120,000 characters), their words, and short decision/deadline/price sentences, see [docs/PRIVACY.md](docs/PRIVACY.md). Anyone with access to the database can read it. Deleted files, deleted users and removed apps are purged; `occ companybrain:purge <user>` erases one user's index on request.
+* **No outside traffic from the app.** Company Brain itself never opens a network connection. The optional "Rephrase with AI" button (off by default, enabled by an admin) hands the question and the few passages already found to Nextcloud's Task Processing provider. If your admin connected an external cloud provider there, that provider receives those passages; with a local model nothing leaves the server. The model only ever sees passages the asking user can already read.
 * The answer is extractive by design: it quotes the documents instead of inventing text.
+
+What was checked, what was fixed and what remains: [docs/SECURITY.md](docs/SECURITY.md).
 
 ## Supported files
 
@@ -31,12 +36,14 @@ occ app:enable companybrain
 occ companybrain:index <user>      # optional: index right away; otherwise the first visit does it
 occ companybrain:ask <user> "What did we agree with Rossi?"
 occ companybrain:handover <user> --lang=en --print
+occ companybrain:purge <user>      # erase the index of one user (or --all)
 ```
 
 ## Develop
 
 ```bash
-php tests/run.php          # domain tests, no Nextcloud needed
+php tests/run.php          # domain + service tests (in-memory file system fakes), no Nextcloud needed
+python3 tests/e2e/test_authz.py nc-brain35 8851   # end-to-end permission tests on a throw-away Nextcloud container (see tests/e2e)
 bin/pack.sh                # dist/companybrain-<version>.tar.gz
 bin/deploy.sh user@host    # install into a Nextcloud AIO container over ssh
 ```
@@ -44,4 +51,4 @@ bin/deploy.sh user@host    # install into a Nextcloud AIO container over ssh
 AGPL-3.0-or-later.
 
 ## Credits
-The assistant portraits in `img/` are AI-generated synthetic images of people who do not exist (FLUX.2 klein, run locally).
+The assistant portraits in `img/` are AI-generated synthetic images of people who do not exist (FLUX.2 klein 4B, run locally). Third-party notices: [docs/LICENSES.md](docs/LICENSES.md).
