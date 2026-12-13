@@ -9,6 +9,7 @@ namespace OCA\CompanyBrain\Controller;
 
 use OCA\CompanyBrain\AppInfo\Application;
 use OCA\CompanyBrain\Service\Ai;
+use OCA\CompanyBrain\Service\Blackout;
 use OCA\CompanyBrain\Service\Checks;
 use OCA\CompanyBrain\Service\Db;
 use OCA\CompanyBrain\Service\Galaxy;
@@ -29,7 +30,7 @@ use Psr\Log\LoggerInterface;
 
 class ApiController extends Controller {
 	public function __construct(IRequest $request, private IUserSession $session, private Indexer $indexer, private Search $search, private Galaxy $galaxy, private Memory $memory,
-		private Checks $checks, private Handover $handover, private Ai $ai, private Db $db, private IConfig $config, private Settings $settings, private LoggerInterface $logger) {
+		private Checks $checks, private Handover $handover, private Ai $ai, private Db $db, private IConfig $config, private Settings $settings, private LoggerInterface $logger, private Blackout $blackout) {
 		parent::__construct(Application::APP_ID, $request);
 	}
 
@@ -147,5 +148,31 @@ class ApiController extends Controller {
 		$uid = $this->uid();
 		$h = $this->handover->build($uid, $lang, mb_substr($to, 0, 120), mb_substr($note, 0, 500));
 		return new JSONResponse($this->handover->save($uid, $h));
+	}
+
+	/** Blackout: who is the knowledge concentrated in? Recomputed per call for the files the session user may open now; nothing is stored. */
+	#[NoAdminRequired]
+	#[UserRateLimit(limit: 30, period: 60)]
+	public function blackoutPeople(): JSONResponse {
+		if (!$this->blackout->enabled()) {
+			return new JSONResponse(['enabled' => false]);
+		}
+		return new JSONResponse($this->blackout->people($this->uid()));
+	}
+
+	/** Same 404 for a person who does not exist and for one this user may not see (no account enumeration). */
+	#[NoAdminRequired]
+	#[UserRateLimit(limit: 30, period: 60)]
+	public function blackoutSimulate(string $person = ''): JSONResponse {
+		if (!$this->blackout->enabled()) {
+			return new JSONResponse(['enabled' => false]);
+		}
+		$r = $this->blackout->simulate($this->uid(), trim($person));
+		return $r === null ? $this->err('not found', Http::STATUS_NOT_FOUND) : new JSONResponse($r);
+	}
+
+	#[NoAdminRequired]
+	public function blackoutSettings(): JSONResponse {
+		return new JSONResponse(['enabled' => $this->blackout->enabled()]);
 	}
 }

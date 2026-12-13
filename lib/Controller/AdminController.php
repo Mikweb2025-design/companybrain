@@ -31,7 +31,7 @@ class AdminController extends Controller {
 		$qb = $this->db->conn()->getQueryBuilder();
 		$qb->select($qb->func()->count('*', 'n'))->from('cb_docs');
 		$docs = (int)($qb->executeQuery()->fetchOne() ?: 0);
-		return new JSONResponse(['settings' => $this->settings->all(), 'looks' => Settings::LOOKS, 'stats' => ['users' => count($users), 'docs' => $docs, 'last' => $last]]);
+		return new JSONResponse(['settings' => $this->settings->all(), 'looks' => Settings::LOOKS, 'blackout' => $this->settings->blackoutEnabled(), 'stats' => ['users' => count($users), 'docs' => $docs, 'last' => $last]]);
 	}
 
 	public function save(): JSONResponse {
@@ -43,5 +43,17 @@ class AdminController extends Controller {
 	public function reindex(): JSONResponse {
 		$this->settings->bumpEpoch();
 		return new JSONResponse(['ok' => true]);
+	}
+
+	/** PUT {enabled}: switch the Blackout (knowledge-loss simulator) on or off for everybody. */
+	public function blackout(): JSONResponse {
+		$on = $this->request->getParam('enabled');
+		$this->settings->save(['blackout_enabled' => $on === true || $on === 1 || $on === '1' || $on === 'true' || $on === 'yes']);
+		return new JSONResponse(['enabled' => $this->settings->blackoutEnabled()]);
+	}
+
+	/** Same as blackout(), under the shorter URL of the frontend contract. */
+	public function blackoutAlias(): JSONResponse {
+		return $this->blackout();
 	}
 }

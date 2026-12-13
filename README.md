@@ -1,5 +1,7 @@
 # Company Brain
 
+![Blackout: what happens to the company knowledge if a person leaves](docs/screenshots/blackout.gif)
+
 **The memory of your company, inside Nextcloud.** Ask your files in plain language, find who knows, remember decisions, catch contradictions, hand over work, and fly through everything as a 3D galaxy. Everything runs on your server.
 
 * **Ask**: answers come only from your documents and always show the source passage, file and date. No source, no answer. Optionally your own Nextcloud AI provider phrases the answer from those sources.
@@ -9,6 +11,7 @@
 * **Handover book**: before holidays or when leaving, one click writes a Markdown handover (projects, recent work, deadlines, decisions, people) into your Files.
 * **Neural Assist**: a chat assistant with a realistic cybernetic character (rename it and pick one of five looks in its settings). Ask in plain words; it answers from your documents with sources, lists deadlines and decisions, flags contradictions, and can read answers aloud.
 * **Guided tour**: ten interactive steps show where to click and what each page does (first visit, or the Guide button).
+* **Blackout**: "what if Anna leaves tomorrow?" Pick a person, watch their stars go dark in a short cinematic scene, and see which topics, deadlines and decisions would be left without anyone, who can cover them, and prepare the handover book. Only what you can already open, nothing stored, admin switch to turn it off. `occ companybrain:blackout <user> --json` prints the same.
 * **Galaxy**: folders are constellations, documents are stars, shared rare terms are light between them. Search, fly, and watch the sources of an answer light up.
 
 ## Privacy and permissions

@@ -25,12 +25,13 @@ class PageController extends Controller {
 	#[NoAdminRequired]
 	#[NoCSRFRequired]
 	public function index(): TemplateResponse {
-		foreach (['cb-i18n', 'cb-galaxy', 'cb-avatar', 'cb-chat', 'cb-app'] as $s) {
+		foreach (['cb-i18n', 'cb-i18n-060', 'cb-galaxy', 'cb-avatar', 'cb-chat', 'cb-blackout', 'cb-app'] as $s) {
 			Util::addScript(Application::APP_ID, $s);
 		}
 		$c = $this->settings->all();
-		$this->state->provideInitialState('config', ['assistant_name' => $c['assistant_name'], 'assistant_look' => $c['assistant_look'], 'chat' => $c['chat'], 'ai' => $c['ai']]);
+		$this->state->provideInitialState('config', ['assistant_name' => $c['assistant_name'], 'assistant_look' => $c['assistant_look'], 'chat' => $c['chat'], 'ai' => $c['ai'], 'blackout' => $c['blackout_enabled']]);
 		Util::addStyle(Application::APP_ID, 'companybrain');
+		Util::addStyle(Application::APP_ID, 'cb-blackout');
 		return new TemplateResponse(Application::APP_ID, 'main');
 	}
 }

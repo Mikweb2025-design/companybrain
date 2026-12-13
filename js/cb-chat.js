@@ -208,5 +208,5 @@
     box.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
     X.host.appendChild(box); X.host.appendChild(launcher); if (hint) X.host.appendChild(hint);
   }
-  root.CBChat = { init: init, open: open, close: close };
+  root.CBChat = { init: init, open: open, close: close, ask: function (q) { if (!box) return; open(); send(q); } };
 })(window);

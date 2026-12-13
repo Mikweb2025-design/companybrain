@@ -42,7 +42,7 @@
       search: '<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/>', spark: '<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/>',
       doc: '<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M9.5 12h6M9.5 16h4"/>', refresh: '<path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/>', check: '<path d="m5 12 4.5 4.5L19 7"/>', warn: '<path d="M12 4 3 20h18z"/><path d="M12 10v4.5M12 17.5v.1"/>',
       help: '<circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1.1.9-1.1 1.7M12 17h.01"/>',
-      star: '<path d="m12 3 2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.5 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/>', galaxy: '<circle cx="12" cy="12" r="2"/><path d="M12 12c4-6 10-3 8 2s-9 5-14 1S6 4 12 4"/>', calendar: '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>',
+      star: '<path d="m12 3 2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.5 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/>', galaxy: '<circle cx="12" cy="12" r="2"/><path d="M12 12c4-6 10-3 8 2s-9 5-14 1S6 4 12 4"/>', blackout: '<path d="M12 3v8"/><path d="M6.3 6.8a8 8 0 1 0 11.4 0"/>', calendar: '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>',
     };
     return h('span', { class: 'cb-ico', html: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + (P[name] || '') + '</svg>' });
   }
@@ -58,6 +58,7 @@
   var S = { tab: 'ask', status: null, gal: null, galData: null, highlight: null, recent: [], indexing: false, lastResult: null };
   try { S.recent = JSON.parse(localStorage.getItem('cb-recent') || '[]').slice(0, 6); } catch (e) { S.recent = []; }
   var TABS = [['ask', 'search'], ['galaxy', 'galaxy'], ['decisions', 'star'], ['checks', 'warn'], ['handover', 'calendar']];
+  if (root.CBBlackout && !(root.CBI.cfg && root.CBI.cfg.blackout === false)) TABS.splice(4, 0, ['blackout', 'blackout']); // hidden again below if the admin switched it off
   var view, chip, tabsEl, main;
 
   // ---------- shell ----------
@@ -84,11 +85,12 @@
   }
   function go(tab) {
     if (S.gal && tab !== 'galaxy') { S.gal.destroy(); S.gal = null; }
+    if (S.bo) { S.bo.destroy(); S.bo = null; }
     S.tab = tab;
     Array.prototype.forEach.call(tabsEl.children, function (b) { b.classList.toggle('on', b.getAttribute('data-tab') === tab); b.setAttribute('aria-selected', b.getAttribute('data-tab') === tab ? 'true' : 'false'); });
     try { history.replaceState(null, '', '#' + tab); } catch (e) { /* ignore */ }
     clear(view); if (main) main.scrollTop = 0;
-    var f = { ask: vAsk, galaxy: vGalaxy, decisions: vDecisions, checks: vChecks, handover: vHandover }[tab];
+    var f = { ask: vAsk, galaxy: vGalaxy, decisions: vDecisions, checks: vChecks, handover: vHandover, blackout: vBlackout }[tab] || vAsk;
     f(view);
   }
 
@@ -388,6 +390,15 @@
     }).catch(function () { clear(body); body.appendChild(h('div', { class: 'cb-card cb-empty', text: t('err') })); });
   }
 
+  // ---------- blackout ----------
+  function vBlackout(el) {
+    S.bo = root.CBBlackout.view(el, { api: api, h: h, t: t, clear: clear, loader: loader, avatar: avatar, dateIso: dateIso, dateTs: dateTs, S: S, onDisabled: hideBlackout });
+  }
+  function hideBlackout() {
+    var b = tabsEl && tabsEl.querySelector('[data-tab="blackout"]'); if (b) b.remove();
+    if (S.tab === 'blackout') go('ask');
+  }
+
   // ---------- handover ----------
   function vHandover(el) {
     var to = h('input', { type: 'text', class: 'cb-in', maxlength: '120' }), note = h('textarea', { class: 'cb-in', rows: '2', maxlength: '500' });
@@ -433,7 +444,7 @@
   // ---------- boot ----------
   shell();
   var start = (location.hash || '').replace('#', '');
-  S.tab = ['ask', 'galaxy', 'decisions', 'checks', 'handover'].indexOf(start) >= 0 ? start : 'ask';
+  S.tab = ['ask', 'galaxy', 'decisions', 'checks', 'handover'].concat(root.CBBlackout && !(root.CBI.cfg && root.CBI.cfg.blackout === false) ? ['blackout'] : []).indexOf(start) >= 0 ? start : 'ask';
   clear(view); view.appendChild(loader());
   api('GET', '/api/status').then(function (s) {
     S.status = s; paintChip();
@@ -441,6 +452,7 @@
     go(S.tab);
     try { if (S.tab === 'ask' && localStorage.getItem('cb-tour') !== '1') setTimeout(tour, 1100); } catch (e) { /* ignore */ }
     if (!s.last || Date.now() / 1000 - s.last > 900) runIndex(false);
+    if (root.CBBlackout) root.CBBlackout.probe({ api: api }).then(function (p) { if (!p.enabled) hideBlackout(); }).catch(function (e) { if (e && (e.status === 404 || e.status === 501)) hideBlackout(); });
   }).catch(function () { clear(view); view.appendChild(h('div', { class: 'cb-card cb-empty', text: t('err') })); });
   if (root.CBChat && root.CBAvatar && !(root.CBI.cfg && root.CBI.cfg.chat === false)) root.CBChat.init({ api: api, h: h, t: t, go: go, S: S, host: host, dateIso: dateIso });
   root.CompanyBrain = { go: go, state: S };

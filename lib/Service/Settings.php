@@ -24,6 +24,7 @@ class Settings {
 		'stale_months' => 24,
 		'horizon_days' => 180,
 		'interval_min' => 20,
+		'blackout_enabled' => true, // knowledge-loss simulator; admins can switch it off (works councils)
 	];
 
 	public function __construct(private IConfig $config) {
@@ -60,6 +61,10 @@ class Settings {
 		$this->config->setAppValue(Application::APP_ID, 'epoch', (string)((int)$this->epoch() + 1));
 	}
 
+	public function blackoutEnabled(): bool {
+		return (bool)$this->all()['blackout_enabled'];
+	}
+
 	public function aiEnabled(): bool {
 		return (bool)$this->all()['ai'];
 	}
@@ -84,6 +89,7 @@ class Settings {
 				return in_array((string)$v, self::LOOKS, true) ? (string)$v : self::DEFAULTS[$k];
 			case 'chat':
 			case 'ai':
+			case 'blackout_enabled':
 				return $v === true || $v === 1 || $v === '1' || $v === 'true' || $v === 'yes';
 			case 'max_mb':
 				return max(0, min(500, (int)$v));

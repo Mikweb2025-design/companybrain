@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.0 - Blackout
+- **New: Blackout, a knowledge-loss simulator.** "What happens to the company's knowledge if Anna leaves tomorrow?" Pick a person and watch their stars go dark in a short cinematic scene: topics left without anyone turn red, topics with one person left turn amber, and the counters show documents, topics, deadlines and decisions at risk. Then the rescue phase: suggested successors light the gaps up again, with clickable files, the deadlines and decisions at risk, and a button to prepare the handover book.
+- Knowledge exposure, not an assessment of people: the scene shows only documents the current user can already open (checked live, never from the index alone), nothing is stored, a person who is unknown or not visible answers exactly like a missing one, and an administrator can switch the feature off (Admin settings). See docs/PRIVACY.md (for works councils) and docs/SECURITY.md.
+- `occ companybrain:blackout <user> [--person=<id>] [--json]` prints the same simulation. German, English and Italian; honours reduced motion, works with the keyboard and screen readers and on phones.
+- Tests: 60 PHP tests and 71 end-to-end checks on Nextcloud 35 and 32 with five synthetic users (visibility between users, revoked shares, `.nobrain`, deleted files, admin switch, CSRF).
+
 ## 0.5.0 - security and privacy audit
 Read docs/SECURITY.md and docs/PRIVACY.md. Recommended update for everybody.
 - **Fixed (high)**: decisions, deadlines, checks, galaxy and the handover book are now re-checked against the live file system for every file, like answers already were. Before, a revoked share, a removed group membership, a moved or deleted file or a tightened team-folder ACL stayed visible there (names, folders, keywords, sentences) until the next index run.

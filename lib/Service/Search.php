@@ -210,7 +210,8 @@ class Search {
 	/** @var array<string,string>|null folded display name => uid */
 	private ?array $nameMap = null;
 
-	private function nameMap(): array {
+	/** @return array<string,string> folded full display name => uid; empty unless the admin allows account enumeration for everybody */
+	public function nameMap(): array {
 		if ($this->nameMap === null) {
 			$this->nameMap = [];
 			// matching a name in a text to a user id would let people enumerate accounts: only when the admin allows user enumeration for everybody

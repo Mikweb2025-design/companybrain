@@ -59,7 +59,7 @@ final class SurfaceTest extends TestCase {
 	}
 
 	public function testExpensiveRoutesAreRateLimited(): void {
-		foreach (['api#index', 'api#ask', 'api#ai', 'api#aiResult', 'api#handoverSave'] as $n) {
+		foreach (['api#index', 'api#ask', 'api#ai', 'api#aiResult', 'api#handoverSave', 'api#blackoutPeople', 'api#blackoutSimulate'] as $n) {
 			$this->ok(in_array(self::ATT . 'UserRateLimit', $this->attrs($this->method($n)), true), $n . ' has a user rate limit');
 		}
 	}
@@ -101,5 +101,23 @@ final class SurfaceTest extends TestCase {
 			$this->ok(!preg_match('/fetch\(\s*[\'"]https?:/', $src), basename($f) . ' fetches nothing external');
 			$this->ok(!preg_match('/<script[^>]+src=|importScripts|WebSocket\(|EventSource\(|sendBeacon/', $src), basename($f) . ' loads no remote code');
 		}
+	}
+
+	public function testBlackoutRoutesAreReadOnlyAndAdminToggleIsAdminOnly(): void {
+		$seen = [];
+		foreach ($this->routes() as $r) {
+			if (str_contains($r['url'], 'blackout')) {
+				$seen[$r['name']] = $r['verb'];
+			}
+		}
+		$this->eq(['api#blackoutPeople' => 'GET', 'api#blackoutSimulate' => 'GET', 'api#blackoutSettings' => 'GET', 'admin#blackout' => 'PUT', 'admin#blackoutAlias' => 'PUT'], $seen);
+		foreach (['admin#blackout', 'admin#blackoutAlias'] as $n) {
+			$this->ok(!in_array(self::ATT . 'NoAdminRequired', $this->attrs($this->method($n)), true), $n . ' is admin only');
+		}
+		// the simulation never writes: no insert/update/delete/file write in the service
+		$src = (string)file_get_contents(dirname(__DIR__, 2) . '/lib/Service/Blackout.php') . (string)file_get_contents(dirname(__DIR__, 2) . '/lib/Domain/Blackout.php');
+		$this->ok(preg_match('/->(insert|update|delete)\(|setUserValue|setAppValue|newFile|file_put_contents|->put\(/', $src) !== 1, 'Blackout stores nothing');
+		$ctl = (string)file_get_contents(dirname(__DIR__, 2) . '/lib/Controller/ApiController.php');
+		$this->ok(preg_match('/function blackoutSimulate\(string \$person/', $ctl) === 1 && !preg_match('/function blackout\w+\([^)]*\$(uid|user|userId)\b/', $ctl), 'the person id is a plain parameter, the viewer is always the session user');
 	}
 }
