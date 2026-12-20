@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.6.1 - store picture
+- New headline picture for the Nextcloud App Store ("Your company remembers.") and a new screenshot order. No code changes.
+
 ## 0.6.0 - Blackout
 - **New: Blackout, a knowledge-loss simulator.** "What happens to the company's knowledge if Anna leaves tomorrow?" Pick a person and watch their stars go dark in a short cinematic scene: topics left without anyone turn red, topics with one person left turn amber, and the counters show documents, topics, deadlines and decisions at risk. Then the rescue phase: suggested successors light the gaps up again, with clickable files, the deadlines and decisions at risk, and a button to prepare the handover book.
 - Knowledge exposure, not an assessment of people: the scene shows only documents the current user can already open (checked live, never from the index alone), nothing is stored, a person who is unknown or not visible answers exactly like a missing one, and an administrator can switch the feature off (Admin settings). See docs/PRIVACY.md (for works councils) and docs/SECURITY.md.

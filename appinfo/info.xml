@@ -18,7 +18,7 @@
 
 **Permissions first.** Everyone only ever gets documents they can open in Nextcloud, checked live against your file system in every view (revoked shares, group changes and ACL changes take effect at once). Put a file called `.nobrain` into a folder to keep it out of the index. Encrypted files and shares without download are never indexed. The app contacts no outside service; the optional AI step uses only the provider your admin configured in Nextcloud.
 Reads PDF (pdftotext), Word/Excel/PowerPoint and OpenDocument, Markdown, text, CSV, HTML. German, Italian, English.]]></description>
-    <version>0.6.0</version>
+    <version>0.6.1</version>
     <licence>agpl</licence>
     <author>Company Brain contributors</author>
     <namespace>CompanyBrain</namespace>
@@ -31,11 +31,12 @@ Reads PDF (pdftotext), Word/Excel/PowerPoint and OpenDocument, Markdown, text, C
     <website>https://github.com/Mikweb2025-design/companybrain</website>
     <bugs>https://github.com/Mikweb2025-design/companybrain/issues</bugs>
     <repository type="git">https://github.com/Mikweb2025-design/companybrain.git</repository>
-    <screenshot small-thumbnail="https://raw.githubusercontent.com/Mikweb2025-design/companybrain/main/docs/screenshots/companybrain-0-tour-v3-thumb.png">https://raw.githubusercontent.com/Mikweb2025-design/companybrain/main/docs/screenshots/companybrain-0-tour-v3.png</screenshot>
+    <screenshot small-thumbnail="https://raw.githubusercontent.com/Mikweb2025-design/companybrain/main/docs/screenshots/store-hero.png">https://raw.githubusercontent.com/Mikweb2025-design/companybrain/main/docs/screenshots/store-hero.png</screenshot>
+    <screenshot>https://raw.githubusercontent.com/Mikweb2025-design/companybrain/main/docs/screenshots/companybrain-0-tour-v3.png</screenshot>
     <screenshot>https://raw.githubusercontent.com/Mikweb2025-design/companybrain/main/docs/screenshots/blackout-1.png</screenshot>
     <screenshot>https://raw.githubusercontent.com/Mikweb2025-design/companybrain/main/docs/screenshots/blackout-2.png</screenshot>
-    <screenshot>https://raw.githubusercontent.com/Mikweb2025-design/companybrain/main/docs/screenshots/blackout-3.png</screenshot>
     <screenshot>https://raw.githubusercontent.com/Mikweb2025-design/companybrain/main/docs/screenshots/companybrain-2-galaxy-v3.png</screenshot>
+    <screenshot>https://raw.githubusercontent.com/Mikweb2025-design/companybrain/main/docs/screenshots/blackout-3.png</screenshot>
     <dependencies>
         <php min-version="8.1"/>
         <nextcloud min-version="31" max-version="35"/>
