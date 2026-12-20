@@ -10,6 +10,7 @@ namespace OCA\CompanyBrain\Controller;
 use OCA\CompanyBrain\AppInfo\Application;
 use OCA\CompanyBrain\Service\Ai;
 use OCA\CompanyBrain\Service\Blackout;
+use OCA\CompanyBrain\Service\Briefing;
 use OCA\CompanyBrain\Service\Checks;
 use OCA\CompanyBrain\Service\Db;
 use OCA\CompanyBrain\Service\Galaxy;
@@ -30,7 +31,7 @@ use Psr\Log\LoggerInterface;
 
 class ApiController extends Controller {
 	public function __construct(IRequest $request, private IUserSession $session, private Indexer $indexer, private Search $search, private Galaxy $galaxy, private Memory $memory,
-		private Checks $checks, private Handover $handover, private Ai $ai, private Db $db, private IConfig $config, private Settings $settings, private LoggerInterface $logger, private Blackout $blackout) {
+		private Checks $checks, private Handover $handover, private Ai $ai, private Db $db, private IConfig $config, private Settings $settings, private LoggerInterface $logger, private Blackout $blackout, private Briefing $briefing) {
 		parent::__construct(Application::APP_ID, $request);
 	}
 
@@ -120,6 +121,12 @@ class ApiController extends Controller {
 	public function decisions(string $q = ''): JSONResponse {
 		$uid = $this->uid();
 		return new JSONResponse(['decisions' => $this->memory->decisions($uid, trim($q)), 'deadlines' => $this->memory->deadlines($uid, (int)$this->settings->all()['horizon_days'])]);
+	}
+
+	/** Meeting briefing for a topic or person: decisions, deadlines, contradictions, who knows and sources, for files the user can open now. */
+	#[NoAdminRequired]
+	public function briefing(string $q = ''): JSONResponse {
+		return new JSONResponse($this->briefing->build($this->uid(), $q));
 	}
 
 	#[NoAdminRequired]

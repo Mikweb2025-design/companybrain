@@ -57,7 +57,7 @@
   // ---------- state ----------
   var S = { tab: 'ask', status: null, gal: null, galData: null, highlight: null, recent: [], indexing: false, lastResult: null };
   try { S.recent = JSON.parse(localStorage.getItem('cb-recent') || '[]').slice(0, 6); } catch (e) { S.recent = []; }
-  var TABS = [['ask', 'search'], ['galaxy', 'galaxy'], ['decisions', 'star'], ['checks', 'warn'], ['handover', 'calendar']];
+  var TABS = [['ask', 'search'], ['briefing', 'doc'], ['galaxy', 'galaxy'], ['decisions', 'star'], ['checks', 'warn'], ['handover', 'calendar']];
   if (root.CBBlackout && !(root.CBI.cfg && root.CBI.cfg.blackout === false)) TABS.splice(4, 0, ['blackout', 'blackout']); // hidden again below if the admin switched it off
   var view, chip, tabsEl, main;
 
@@ -90,7 +90,7 @@
     Array.prototype.forEach.call(tabsEl.children, function (b) { b.classList.toggle('on', b.getAttribute('data-tab') === tab); b.setAttribute('aria-selected', b.getAttribute('data-tab') === tab ? 'true' : 'false'); });
     try { history.replaceState(null, '', '#' + tab); } catch (e) { /* ignore */ }
     clear(view); if (main) main.scrollTop = 0;
-    var f = { ask: vAsk, galaxy: vGalaxy, decisions: vDecisions, checks: vChecks, handover: vHandover, blackout: vBlackout }[tab] || vAsk;
+    var f = { ask: vAsk, briefing: vBriefing, galaxy: vGalaxy, decisions: vDecisions, checks: vChecks, handover: vHandover, blackout: vBlackout }[tab] || vAsk;
     f(view);
   }
 
@@ -390,6 +390,52 @@
     }).catch(function () { clear(body); body.appendChild(h('div', { class: 'cb-card cb-empty', text: t('err') })); });
   }
 
+  // ---------- briefing ----------
+  function vBriefing(el) {
+    var input = h('input', { class: 'cb-in', type: 'search', placeholder: t('br_ph') });
+    var out = h('div', { class: 'cb-br' }), cur = null;
+    var form = h('form', { class: 'cb-card cb-form', onsubmit: function (e) { e.preventDefault(); load(); } }, [
+      h('label', {}, [h('span', { text: t('br_topic') }), input]), h('button', { class: 'cb-btn', type: 'submit', text: t('br_make') })]);
+    el.appendChild(h('section', { class: 'cb-page' }, [h('h2', { text: t('br_title') }), h('p', { class: 'cb-soft', text: t('br_sub') }), form, out]));
+    function listCard(title, rows, empty) {
+      var s = h('section', { class: 'cb-card' }, [h('h3', { class: 'cb-h', text: title + ' (' + rows.length + ')' })]);
+      if (!rows.length) { s.appendChild(h('p', { class: 'cb-soft', text: empty || t('br_empty_h') })); }
+      rows.forEach(function (r) { s.appendChild(r); });
+      return s;
+    }
+    function load() {
+      var q = input.value.trim();
+      if (!q) { input.focus(); return; }
+      clear(out); out.appendChild(loader());
+      api('GET', '/api/briefing?' + qs({ q: q })).then(function (r) {
+        cur = r; clear(out);
+        if (r.empty) { out.appendChild(h('div', { class: 'cb-card cb-empty', text: t('br_none') })); return; }
+        var s = r.summary || {};
+        out.appendChild(h('div', { class: 'cb-row' }, [
+          h('button', { class: 'cb-btn', type: 'button', onclick: function (e) {
+            var btn = e.currentTarget, o = btn.textContent;
+            var done = function () { btn.textContent = t('br_copied'); setTimeout(function () { btn.textContent = o; }, 1600); };
+            try { navigator.clipboard.writeText(r.markdown || '').then(done); } catch (err) { /* ignore */ }
+          } }, [t('br_copy')]),
+          h('span', { class: 'cb-soft', text: r.q }),
+        ]));
+        var decisions = r.decisions.map(function (d) { return h('div', { class: 'cb-dec mini' }, [h('time', { text: dateIso(d.date) }), h('p', { html: d.html || d.text }), h('a', { class: 'cb-link', href: d.doc.url, target: '_blank', rel: 'noopener', text: d.doc.name })]); });
+        var deadlines = r.deadlines.map(deadlineRow);
+        var conflicts = r.conflicts.map(function (c) { return h('div', { class: 'cb-conf' }, [h('h4', { text: c.label })].concat(c.values.map(function (v) { return h('div', { class: 'cb-val' }, [h('strong', { text: v.value }), h('div', {}, [h('p', { text: v.text }), h('a', { class: 'cb-link', href: v.doc.url, target: '_blank', rel: 'noopener', text: v.doc.name + (v.doc.owner ? ' · ' + v.doc.owner : '') })])]); }))); });
+        var who = (r.people || []).map(function (p) { return h('div', { class: 'cb-person' }, [avatar(p.name, p.uid), h('div', {}, [h('strong', { text: p.name }), p.role ? h('span', { class: 'cb-role', text: p.role }) : null, p.doc ? h('a', { href: p.doc.url, target: '_blank', rel: 'noopener', class: 'cb-link', text: p.doc.name }) : null])]); })
+          .concat((r.experts || []).map(function (x) { return h('div', { class: 'cb-person' }, [avatar(x.name, x.uid), h('div', {}, [h('strong', { text: x.name }), h('small', { text: t('owner_of', { n: x.docs }) })])]); }));
+        var sources = (r.sources || []).map(function (x) { return h('div', { class: 'cb-docline' }, [icon('doc'), h('a', { class: 'cb-link', href: x.url, target: '_blank', rel: 'noopener', text: x.name }), h('span', { class: 'cb-soft', text: (x.path ? x.path + ' · ' : '') + dateTs(x.mtime) })]); });
+        out.appendChild(h('div', { class: 'cb-hogrid' }, [
+          listCard(t('br_dec'), decisions, t('br_empty_h')),
+          listCard(t('br_due'), deadlines, t('dl_none')),
+          listCard(t('br_conf'), conflicts),
+          listCard(t('br_who'), who),
+          listCard(t('br_sources'), sources),
+        ]));
+      }).catch(function () { clear(out); out.appendChild(h('div', { class: 'cb-card cb-empty', text: t('err') })); });
+    }
+  }
+
   // ---------- blackout ----------
   function vBlackout(el) {
     S.bo = root.CBBlackout.view(el, { api: api, h: h, t: t, clear: clear, loader: loader, avatar: avatar, dateIso: dateIso, dateTs: dateTs, S: S, onDisabled: hideBlackout });
@@ -444,7 +490,7 @@
   // ---------- boot ----------
   shell();
   var start = (location.hash || '').replace('#', '');
-  S.tab = ['ask', 'galaxy', 'decisions', 'checks', 'handover'].concat(root.CBBlackout && !(root.CBI.cfg && root.CBI.cfg.blackout === false) ? ['blackout'] : []).indexOf(start) >= 0 ? start : 'ask';
+  S.tab = ['ask', 'briefing', 'galaxy', 'decisions', 'checks', 'handover'].concat(root.CBBlackout && !(root.CBI.cfg && root.CBI.cfg.blackout === false) ? ['blackout'] : []).indexOf(start) >= 0 ? start : 'ask';
   clear(view); view.appendChild(loader());
   api('GET', '/api/status').then(function (s) {
     S.status = s; paintChip();

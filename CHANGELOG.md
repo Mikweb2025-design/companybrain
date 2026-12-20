@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.7.0 - Meeting briefing
+- **New: Meeting briefing.** Type a topic or a person and get one ready page: decisions, upcoming deadlines, open contradictions and who knows about it, all from files you can open right now (live permission check, nothing stored). A copy button puts the whole briefing on the clipboard as Markdown for your meeting notes. `GET /api/briefing?q=…`; Italian, German and English.
+
 ## 0.6.1 - store picture
 - New headline picture for the Nextcloud App Store ("Your company remembers.") and a new screenshot order. No code changes.
 

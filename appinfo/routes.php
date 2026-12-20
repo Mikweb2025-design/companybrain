@@ -15,6 +15,7 @@ return [
 		['name' => 'api#aiResult', 'url' => '/api/ai/{id}', 'verb' => 'GET', 'requirements' => ['id' => '\d+']],
 		['name' => 'api#galaxy', 'url' => '/api/galaxy', 'verb' => 'GET'],
 		['name' => 'api#decisions', 'url' => '/api/decisions', 'verb' => 'GET'],
+		['name' => 'api#briefing', 'url' => '/api/briefing', 'verb' => 'GET'],
 		['name' => 'api#checks', 'url' => '/api/checks', 'verb' => 'GET'],
 		['name' => 'api#dismiss', 'url' => '/api/checks/dismiss', 'verb' => 'POST'],
 		['name' => 'api#handover', 'url' => '/api/handover', 'verb' => 'GET'],

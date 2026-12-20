@@ -8,6 +8,7 @@
 * **Who knows**: contact persons named in the documents (“Ansprechpartner: …”, “referente: …”), colleagues named in the matching passages, and the owners of the most relevant files.
 * **Decision memory**: decisions, approvals and agreements as a searchable timeline, each with its sentence and file. Upcoming deadlines (“läuft aus am…”, “scadenza…”, “renewal…”) next to it.
 * **Checks**: the same price / notice period / fee with different values in documents about one topic, identical duplicates, and price lists or manuals untouched for two years.
+* **Meeting briefing**: type a topic or a person and get one page with decisions, deadlines, contradictions and who knows about it, ready to copy into your notes.
 * **Handover book**: before holidays or when leaving, one click writes a Markdown handover (projects, recent work, deadlines, decisions, people) into your Files.
 * **Neural Assist**: a chat assistant with a realistic cybernetic character (rename it and pick one of five looks in its settings). Ask in plain words; it answers from your documents with sources, lists deadlines and decisions, flags contradictions, and can read answers aloud.
 * **Guided tour**: ten interactive steps show where to click and what each page does (first visit, or the Guide button).
