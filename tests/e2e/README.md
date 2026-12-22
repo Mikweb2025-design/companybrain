@@ -10,6 +10,7 @@ docker exec -u www-data nc-brain35 php occ app:install groupfolders     # for te
 docker exec -u www-data nc-brain35 php occ app:disable firstrunwizard   # for qa_playwright.py
 
 python3 tests/e2e/test_authz.py     nc-brain35 8851    # shares, revocation, .nobrain, ACL-free cases, CSRF, deleted users, handover
+python3 tests/e2e/storyline_demo.py nc-brain35 8851 && python3 tests/e2e/test_storyline.py nc-brain35 8851   # history of a topic, stale index
 python3 tests/e2e/test_extras.py    nc-brain35 8851    # team folder ACL, external storage, trash, hostile files, rate limit
 python3 tests/e2e/test_upgrade.py   nc-brain35 8851 old.tar.gz new.tar.gz
 python3 tests/e2e/test_encryption.py nc-brain35 8851   # switches server-side encryption on: use a throw-away container

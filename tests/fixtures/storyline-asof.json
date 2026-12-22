@@ -1,0 +1,315 @@
+{
+ "about": "Known and valid on a day: PHP Domain/Storyline::asOf and js/cb-storyline.js asOf must agree.",
+ "story": {
+  "docs": [
+   {
+    "id": 1,
+    "day": "2024-03-05"
+   },
+   {
+    "id": 2,
+    "day": "2024-12-31"
+   },
+   {
+    "id": 3,
+    "day": "2025-02-25"
+   },
+   {
+    "id": 4,
+    "day": "2026-02-24"
+   },
+   {
+    "id": 5,
+    "day": "2026-03-17"
+   }
+  ],
+  "threads": [
+   {
+    "id": "price",
+    "points": [
+     {
+      "doc": 1,
+      "day": "2024-03-05",
+      "at": "2024-03-05",
+      "flags": []
+     },
+     {
+      "doc": 3,
+      "day": "2025-02-25",
+      "at": "2025-04-01",
+      "flags": []
+     },
+     {
+      "doc": 4,
+      "day": "2026-02-24",
+      "at": "2026-02-24",
+      "flags": [
+       "tentative"
+      ]
+     },
+     {
+      "doc": 5,
+      "day": "2026-03-17",
+      "at": "2026-04-01",
+      "flags": []
+     }
+    ]
+   }
+  ],
+  "singles": [
+   {
+    "id": "warranty",
+    "points": [
+     {
+      "doc": 2,
+      "day": "2024-12-31",
+      "at": "2024-12-31",
+      "flags": []
+     }
+    ]
+   }
+  ],
+  "decisions": [
+   {
+    "day": "2024-03-05"
+   },
+   {
+    "day": "2026-03-17"
+   }
+  ],
+  "people": [
+   {
+    "name": "Ben Hofer",
+    "stretches": [
+     {
+      "from": "2024-03-05",
+      "to": "2024-12-31"
+     },
+     {
+      "from": "2026-03-17",
+      "to": "2026-03-17"
+     }
+    ]
+   },
+   {
+    "name": "Mia Brandt",
+    "stretches": [
+     {
+      "from": "2024-12-31",
+      "to": "2025-02-25"
+     }
+    ]
+   }
+  ]
+ },
+ "cases": [
+  {
+   "day": "2024-03-04",
+   "expect": {
+    "values": [],
+    "decisions": [],
+    "people": [],
+    "docs": []
+   }
+  },
+  {
+   "day": "2024-03-05",
+   "expect": {
+    "values": [
+     {
+      "id": "price",
+      "now": 0,
+      "next": null,
+      "prop": null
+     }
+    ],
+    "decisions": [
+     0
+    ],
+    "people": [
+     "Ben Hofer"
+    ],
+    "docs": [
+     1
+    ]
+   }
+  },
+  {
+   "day": "2024-12-31",
+   "expect": {
+    "values": [
+     {
+      "id": "price",
+      "now": 0,
+      "next": null,
+      "prop": null
+     },
+     {
+      "id": "warranty",
+      "now": 0,
+      "next": null,
+      "prop": null
+     }
+    ],
+    "decisions": [
+     0
+    ],
+    "people": [
+     "Ben Hofer",
+     "Mia Brandt"
+    ],
+    "docs": [
+     1,
+     2
+    ]
+   }
+  },
+  {
+   "day": "2025-03-31",
+   "expect": {
+    "values": [
+     {
+      "id": "price",
+      "now": 0,
+      "next": 1,
+      "prop": null
+     },
+     {
+      "id": "warranty",
+      "now": 0,
+      "next": null,
+      "prop": null
+     }
+    ],
+    "decisions": [
+     0
+    ],
+    "people": [],
+    "docs": [
+     1,
+     2,
+     3
+    ]
+   }
+  },
+  {
+   "day": "2025-04-01",
+   "expect": {
+    "values": [
+     {
+      "id": "price",
+      "now": 1,
+      "next": null,
+      "prop": null
+     },
+     {
+      "id": "warranty",
+      "now": 0,
+      "next": null,
+      "prop": null
+     }
+    ],
+    "decisions": [
+     0
+    ],
+    "people": [],
+    "docs": [
+     1,
+     2,
+     3
+    ]
+   }
+  },
+  {
+   "day": "2026-03-01",
+   "expect": {
+    "values": [
+     {
+      "id": "price",
+      "now": 1,
+      "next": null,
+      "prop": 2
+     },
+     {
+      "id": "warranty",
+      "now": 0,
+      "next": null,
+      "prop": null
+     }
+    ],
+    "decisions": [
+     0
+    ],
+    "people": [],
+    "docs": [
+     1,
+     2,
+     3,
+     4
+    ]
+   }
+  },
+  {
+   "day": "2026-03-20",
+   "expect": {
+    "values": [
+     {
+      "id": "price",
+      "now": 1,
+      "next": 3,
+      "prop": null
+     },
+     {
+      "id": "warranty",
+      "now": 0,
+      "next": null,
+      "prop": null
+     }
+    ],
+    "decisions": [
+     0,
+     1
+    ],
+    "people": [],
+    "docs": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   }
+  },
+  {
+   "day": "2026-04-01",
+   "expect": {
+    "values": [
+     {
+      "id": "price",
+      "now": 3,
+      "next": null,
+      "prop": null
+     },
+     {
+      "id": "warranty",
+      "now": 0,
+      "next": null,
+      "prop": null
+     }
+    ],
+    "decisions": [
+     0,
+     1
+    ],
+    "people": [],
+    "docs": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   }
+  }
+ ]
+}

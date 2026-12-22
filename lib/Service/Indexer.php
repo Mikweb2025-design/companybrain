@@ -10,6 +10,7 @@ namespace OCA\CompanyBrain\Service;
 use OCA\CompanyBrain\AppInfo\Application;
 use OCA\CompanyBrain\Domain\Extractor;
 use OCA\CompanyBrain\Domain\Tokenizer;
+use OCA\CompanyBrain\Domain\Storyline;
 use OCA\CompanyBrain\Domain\Top;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\Files\File;
@@ -271,13 +272,14 @@ class Indexer {
 				$qb = $conn->getQueryBuilder();
 				$qb->insert('cb_text')->values(['file_id' => $qb->createNamedParameter($id, IQueryBuilder::PARAM_INT), 'body' => $qb->createNamedParameter($text)])->executeStatement();
 				$facts = [];
-				foreach (Extractor::decisions($text) as $d) {
+				$from = Storyline::isExport($text, false) ? '' : $text; // a saved storyline stays searchable, but its quotes are not new decisions
+				foreach (Extractor::decisions($from) as $d) {
 					$facts[] = [$id, 'decision', '', '', null, $d['date'], mb_substr($d['text'], 0, 640)];
 				}
-				foreach (Extractor::deadlines($text) as $d) {
+				foreach (Extractor::deadlines($from) as $d) {
 					$facts[] = [$id, 'deadline', '', '', null, $d['date'], mb_substr($d['text'], 0, 640)];
 				}
-				foreach (Extractor::facts($text) as $f) {
+				foreach (Extractor::facts($from) as $f) {
 					$facts[] = [$id, 'fact', mb_substr($f['key'], 0, 100), $f['unit'], $f['value'], null, mb_substr($f['label'] . '|' . $f['text'], 0, 640)];
 				}
 				$this->db->bulk('cb_facts', ['file_id', 'kind', 'label', 'unit', 'value', 'fdate', 'body'], $facts, 80);

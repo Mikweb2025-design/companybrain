@@ -77,3 +77,8 @@ This is a technical summary, not legal advice.
 * **Works councils / Betriebsrat / trade unions**: the function reads the same data as search. Agree its use before activating it where your law requires it. Suggested wording for an agreement: "Blackout is used only to find and close documentation gaps and to prepare handovers; results are not used for personnel decisions, performance evaluation or surveillance and are not recorded."
 * **Limits of the analysis**: at most 2 000 documents per request, the text of the 600 newest ones; if more are visible the answer says `truncated`. Topics come from shared rare words and are approximate; ownership and "contact person" are what the documents say, not who really knows the subject.
 
+## 9. Storyline (history of a topic, since 0.8)
+
+* Shows which people a topic went through and when: owners of the files and contact persons named in them, only from documents the asking user can open at that moment. It says who is named in or owns documents, not how well or how much somebody worked.
+* Calculated on every call, nothing is stored. "Save to my Files" writes a Markdown file into the user's own folder; handle it like any other document, because it does not change when access to a source is withdrawn later.
+* The state of a day is rebuilt from the current text of documents dated up to that day. If a file was changed later, the page says so; for a dispute, check the file versions.

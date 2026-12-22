@@ -92,6 +92,9 @@ namespace OCP {
 		public function getAppValue($appName, $key, $default = '');
 		public function setAppValue($appName, $key, $value);
 	}
+	interface IDateTimeZone {
+		public function getTimeZone();
+	}
 }
 
 namespace OCP\AppFramework {

@@ -54,6 +54,9 @@ final class Amounts {
 		if ($u === 'chf') {
 			return ['CHF', $v];
 		}
+		if (in_array($u, ['£', 'gbp'], true)) {
+			return ['GBP', $v];
+		}
 		if ($u === '%' || str_starts_with($u, 'proz') || str_starts_with($u, 'perc')) {
 			return ['%', $v];
 		}

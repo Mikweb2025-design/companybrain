@@ -61,6 +61,15 @@ final class Dates {
 		return $found;
 	}
 
+	/** First "April 2026" / "aprile 2026" right at the start of the text, as the first day of that month. */
+	public static function monthYear(string $text): ?string {
+		if (preg_match('/^\s*(\p{L}{3,9})\.?\s+(\d{4})(?!\d)/u', $text, $m) !== 1) {
+			return null;
+		}
+		$mo = self::MONTHS[mb_strtolower($m[1])] ?? 0;
+		return $mo > 0 && self::valid((int)$m[2], $mo, 1) ? sprintf('%04d-%02d-01', $m[2], $mo) : null;
+	}
+
 	public static function find(string $text): ?string {
 		$a = self::all($text);
 		return $a === [] ? null : $a[0][0];

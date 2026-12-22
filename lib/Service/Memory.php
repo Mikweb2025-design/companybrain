@@ -9,6 +9,7 @@ namespace OCA\CompanyBrain\Service;
 
 use OCA\CompanyBrain\Domain\Snippet;
 use OCA\CompanyBrain\Domain\Tokenizer;
+use OCP\DB\QueryBuilder\IQueryBuilder;
 
 /** Decision timeline and upcoming deadlines found in the documents a user can see. */
 class Memory {
@@ -16,7 +17,14 @@ class Memory {
 	}
 
 	/** @return array<int,array<string,mixed>> */
-	private function facts(string $uid, string $kind, ?string $owner = null, int $limit = 4000): array {
+	private function facts(string $uid, string $kind, ?string $owner = null, int $limit = 4000, ?array $files = null): array {
+		if ($files !== null && count($files) > 500) {
+			$out = [];
+			foreach (array_chunk($files, 500) as $part) {
+				$out = array_merge($out, $this->facts($uid, $kind, $owner, $limit, $part));
+			}
+			return $out;
+		}
 		$qb = $this->db->conn()->getQueryBuilder();
 		$qb->select('f.file_id', 'f.fdate', 'f.body', 'd.name', 'd.mtime', 'd.owner')->from('cb_facts', 'f')
 			->innerJoin('f', 'cb_docs', 'd', $qb->expr()->eq('d.file_id', 'f.file_id'))
@@ -25,18 +33,22 @@ class Memory {
 		if ($owner !== null) {
 			$qb->andWhere($qb->expr()->eq('d.owner', $qb->createNamedParameter($owner)));
 		}
+		if ($files !== null) {
+			$qb->andWhere($qb->expr()->in('f.file_id', $qb->createNamedParameter($files, IQueryBuilder::PARAM_INT_ARRAY)));
+		}
 		$rows = $this->db->select($qb);
 		$ok = $this->search->allowed($uid, array_map(static fn ($r) => (int)$r['file_id'], $rows)); // live check: the index may be stale
 		return array_values(array_filter($rows, static fn ($r) => isset($ok[(int)$r['file_id']])));
 	}
 
-	/** @return array<int,array<string,mixed>> newest first */
-	public function decisions(string $uid, string $query = '', ?string $owner = null, int $limit = 300): array {
+	/** @param int[]|null $files only decisions of these files, each from its first document @return array<int,array<string,mixed>> newest first */
+	public function decisions(string $uid, string $query = '', ?string $owner = null, int $limit = 300, ?array $files = null): array {
 		$terms = array_values(array_unique(Tokenizer::tokens($query)));
 		$out = [];
 		$seen = [];
-		$rows = $this->facts($uid, 'decision', $owner);
-		usort($rows, static fn ($a, $b) => (int)$b['mtime'] <=> (int)$a['mtime']);
+		$rows = $this->facts($uid, 'decision', $owner, 4000, $files);
+		$history = $files !== null; // for a history the first document that records a decision counts, everywhere else the newest
+		usort($rows, static fn ($a, $b) => $history ? (int)$a['mtime'] <=> (int)$b['mtime'] : (int)$b['mtime'] <=> (int)$a['mtime']);
 		foreach ($rows as $r) {
 			$body = (string)$r['body'];
 			if ($terms !== [] && count(array_intersect($terms, Tokenizer::tokens($body . ' ' . $r['name']))) < min(count($terms), 2)) {
@@ -44,8 +56,8 @@ class Memory {
 			}
 			$known = $r['fdate'] !== null && $r['fdate'] !== '';
 			$dk = ($known ? $r['fdate'] : '') . mb_strtolower(mb_substr($body, 0, 60));
-			if (isset($seen[$dk]) && $seen[$dk] >= (int)$r['mtime']) {
-				continue; // the same sentence in a copy of the file: keep the newest document only
+			if (isset($seen[$dk]) && ($history || $seen[$dk] >= (int)$r['mtime'])) {
+				continue; // the same sentence in a copy of the file: keep one document only
 			}
 			$seen[$dk] = (int)$r['mtime'];
 			$out[] = [

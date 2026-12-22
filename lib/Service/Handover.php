@@ -135,6 +135,11 @@ class Handover {
 
 	/** Writes the book into the user's OWN Files ("Company Brain" folder owned by the user, never a share from somebody else) and returns its link. */
 	public function save(string $uid, array $h): array {
+		return $this->saveMarkdown($uid, self::L[$h['lang']]['title'] . '-' . $h['date'], (string)$h['markdown']);
+	}
+
+	/** Used by every export of the app (handover book, storyline). $base is a file name without extension; it never overwrites a file. */
+	public function saveMarkdown(string $uid, string $base, string $markdown): array {
 		$home = $this->root->getUserFolder($uid);
 		$dir = null;
 		foreach (['Company Brain', 'Company Brain (handover)'] as $folderName) {
@@ -150,14 +155,13 @@ class Handover {
 			}
 		}
 		if ($dir === null) {
-			throw new \RuntimeException('no own folder available for the handover book');
+			throw new \RuntimeException('no own folder available for the export');
 		}
-		$base = self::L[$h['lang']]['title'] . '-' . $h['date'];
 		$name = $base . '.md';
 		for ($i = 2; $dir->nodeExists($name); $i++) {
 			$name = $base . '-' . $i . '.md';
 		}
-		$f = $dir->newFile($name, $h['markdown']);
+		$f = $dir->newFile($name, $markdown);
 		return ['name' => $name, 'path' => $dir->getName() . '/' . $name, 'url' => $this->search->link($f->getId())];
 	}
 }

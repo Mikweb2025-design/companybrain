@@ -19,6 +19,7 @@ use OCA\CompanyBrain\Service\Indexer;
 use OCA\CompanyBrain\Service\Memory;
 use OCA\CompanyBrain\Service\Search;
 use OCA\CompanyBrain\Service\Settings;
+use OCA\CompanyBrain\Service\Storyline;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -31,7 +32,7 @@ use Psr\Log\LoggerInterface;
 
 class ApiController extends Controller {
 	public function __construct(IRequest $request, private IUserSession $session, private Indexer $indexer, private Search $search, private Galaxy $galaxy, private Memory $memory,
-		private Checks $checks, private Handover $handover, private Ai $ai, private Db $db, private IConfig $config, private Settings $settings, private LoggerInterface $logger, private Blackout $blackout, private Briefing $briefing) {
+		private Checks $checks, private Handover $handover, private Ai $ai, private Db $db, private IConfig $config, private Settings $settings, private LoggerInterface $logger, private Blackout $blackout, private Briefing $briefing, private Storyline $storyline) {
 		parent::__construct(Application::APP_ID, $request);
 	}
 
@@ -127,6 +128,28 @@ class ApiController extends Controller {
 	#[NoAdminRequired]
 	public function briefing(string $q = ''): JSONResponse {
 		return new JSONResponse($this->briefing->build($this->uid(), $q));
+	}
+
+	/** Topics with enough history for a storyline, from files the user can open now. */
+	#[NoAdminRequired]
+	#[UserRateLimit(limit: 30, period: 60)]
+	public function storylineTopics(): JSONResponse {
+		return new JSONResponse(['topics' => $this->storyline->topics($this->uid())]);
+	}
+
+	/** How the knowledge about a topic evolved. POST keeps the topic out of access logs; nothing is stored. */
+	#[NoAdminRequired]
+	#[UserRateLimit(limit: 30, period: 60)]
+	public function storyline(string $q = ''): JSONResponse {
+		return new JSONResponse($this->storyline->build($this->uid(), $q));
+	}
+
+	/** Writes the story (optionally the state as of a day) as Markdown into the user's own Files. It is computed again here, the client sends no text. */
+	#[NoAdminRequired]
+	#[UserRateLimit(limit: 10, period: 300)]
+	public function storylineSave(string $q = '', string $lang = 'en', string $day = ''): JSONResponse {
+		$r = $this->storyline->save($this->uid(), $q, $lang, $day);
+		return $r === null ? $this->err('nothing to save') : new JSONResponse($r);
 	}
 
 	#[NoAdminRequired]

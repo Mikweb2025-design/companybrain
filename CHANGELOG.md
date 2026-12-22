@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.8.0 - Storyline (2026-12-22)
+- **New: Storyline** (Werdegang, La storia di). Type a topic, a customer or a project and scrub through its history like a film. The topic is a river as wide as its document activity, decisions lie in it as stones, the people who carried it line the bank, and quiet stretches are named.
+- **Values over time**: the same price, rate, discount, notice period, payment term, delivery date and similar is recognised across documents and drawn as a line that steps when the value changes. Every step has its source sentence, file and date, and says which date was used (file name, document or file date). Proposals never count as the value; ranges, negations and statements with several possible numbers are left out, and the page says how many.
+- **As of a day**: put the playhead on a date and read what was known and valid on that day, including values that were already announced. Files changed since then are pointed out.
+- Save the story, or the state of a day, as Markdown with sources into your Files. Links to and from the briefing, the decisions and the checks.
+- No AI, no new tables, nothing stored. Every document is checked against the live file system before it is read (revoked shares, `.nobrain`). At most 300 documents per topic; more are pointed out.
+- The guided tour has a new step. Tests: 90 PHP tests, a browser/PHP twin test for the state of a day, and an end-to-end permission test (`tests/e2e/test_storyline.py`).
+
 ## 0.7.0 - Meeting briefing
 - **New: Meeting briefing.** Type a topic or a person and get one ready page: decisions, upcoming deadlines, open contradictions and who knows about it, all from files you can open right now (live permission check, nothing stored). A copy button puts the whole briefing on the clipboard as Markdown for your meeting notes. `GET /api/briefing?q=…`; Italian, German and English.
 

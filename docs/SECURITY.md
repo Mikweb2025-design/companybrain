@@ -80,6 +80,13 @@ Warnings carry file ids, user ids and exception class names, never document text
 * **Switch**: the admin can turn the function off (`PUT /api/admin/blackout`, admin only, or `occ config:app:set companybrain blackout_enabled --value=0`); when off every route returns `{"enabled": false}` before any data is touched.
 * **Misuse risk**: the feature could be used to profile employees. Mitigations: no scores about people beyond knowledge concentration, no storage, no history, same visibility as search, admin switch; see PRIVACY.md section 8 for the wording works councils can use.
 
+### 5.6 Storyline (history of a topic)
+* **Authorization**: `POST /api/storyline`, `POST /api/storyline/save`, `GET /api/storyline/topics` are normal-user routes with CSRF protection; the viewer is always the session user and the only inputs are the topic, a language and a day, never a file or user id. The index proposes candidate files; `Service/Visibility` drops every file the user cannot open now **before** its text is read or it is counted. Documents, values, decisions, people, quiet stretches, suggested topics and the "too many documents" number come only from the survivors.
+* **Evidence**: `tests/Service/StorylineServiceTest.php` (an index that lists everything for everybody still gives nothing away; revoked share, `.nobrain`, unreadable file) and `tests/e2e/test_storyline.py` on a real Nextcloud (share revoked and `.nobrain` added without a new index run, private file of a colleague, anonymous call, saved file).
+* **Topic text** is sent with POST, so it does not appear in access logs. Text of files reaches the page as text nodes only; in the exported Markdown brackets and angle brackets are replaced, so a file name cannot form a link or a tag.
+* **Cost**: at most 300 documents with 60 000 characters each and 12 s of analysis per call; 30 calls per minute, 10 saves per 5 minutes per user.
+* **Nothing persisted** except the Markdown file the user asks for, written into an own folder. That file is a copy: it keeps its content when a source is withdrawn later. A saved storyline is not used as a source for later storylines, decisions or checks.
+
 ## 6. What remains / not verified
 
 * **Not tested here**: real LDAP/SAML/OIDC users, guest accounts (guests app), federated and remote shares, MySQL/MariaDB/PostgreSQL (only SQLite was run; the queries use the query builder and portable SQL), PDF extraction end to end (poppler is missing in the test container; the timeout logic is unit-tested with a stand-in), share expiry dates (Nextcloud removes the mount itself, the live check follows), S3 primary storage, clustered setups with several web servers.
