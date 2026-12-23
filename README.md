@@ -8,6 +8,7 @@
 * **Who knows**: contact persons named in the documents (“Ansprechpartner: …”, “referente: …”), colleagues named in the matching passages, and the owners of the most relevant files.
 * **Decision memory**: decisions, approvals and agreements as a searchable timeline, each with its sentence and file. Upcoming deadlines (“läuft aus am…”, “scadenza…”, “renewal…”) next to it.
 * **Storyline**: type a customer or a project and scrub through its history like a film: documents as a river, decisions as stones, prices, notice periods and delivery dates as stepped lines, the people who carried it, and what was known and valid on any day, always with sentence, file and date.
+* **Ripple**: change one price, term or date and see every document that would have to follow, sentence by sentence, before and after; tick them off and save the checklist.
 * **Checks**: the same price / notice period / fee with different values in documents about one topic, identical duplicates, and price lists or manuals untouched for two years.
 * **Meeting briefing**: type a topic or a person and get one page with decisions, deadlines, contradictions and who knows about it, ready to copy into your notes.
 * **Handover book**: before holidays or when leaving, one click writes a Markdown handover (projects, recent work, deadlines, decisions, people) into your Files.
@@ -18,7 +19,7 @@
 
 ## Privacy and permissions
 
-* **Only files a user can open are shown.** The index records who could open a file when it was read, but that is never trusted on its own: every view (answers, who knows, decisions, deadlines, checks, galaxy, storyline, handover book) asks Nextcloud again, for every file, whether the user can open it **right now**. A revoked share, a removed group membership, a tightened team-folder ACL, a moved or deleted file disappears at once, before the next index run.
+* **Only files a user can open are shown.** The index records who could open a file when it was read, but that is never trusted on its own: every view (answers, who knows, decisions, deadlines, checks, galaxy, storyline, ripple, handover book) asks Nextcloud again, for every file, whether the user can open it **right now**. A revoked share, a removed group membership, a tightened team-folder ACL, a moved or deleted file disappears at once, before the next index run.
 * **Only users who opened the app are indexed** (or whom an admin indexes with `occ companybrain:index <user>`). Nobody else's files are read on their behalf.
 * **`.nobrain`**: a folder containing a file named `.nobrain` is skipped completely, including everything below it. The marker is honoured wherever it sits above a file, also in the owner's folder tree when the file reaches you through a share, and also when it is added later (the file is hidden at once and purged on the next run).
 * **Never indexed**: shares with "download" switched off, files encrypted by Nextcloud server-side encryption (their plain text would otherwise land in the database), public-link shares as such (a link grants nothing here; only files in the user's own file tree count), the trash bin and old versions.

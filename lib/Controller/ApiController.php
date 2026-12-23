@@ -17,6 +17,7 @@ use OCA\CompanyBrain\Service\Galaxy;
 use OCA\CompanyBrain\Service\Handover;
 use OCA\CompanyBrain\Service\Indexer;
 use OCA\CompanyBrain\Service\Memory;
+use OCA\CompanyBrain\Service\Ripple;
 use OCA\CompanyBrain\Service\Search;
 use OCA\CompanyBrain\Service\Settings;
 use OCA\CompanyBrain\Service\Storyline;
@@ -32,7 +33,7 @@ use Psr\Log\LoggerInterface;
 
 class ApiController extends Controller {
 	public function __construct(IRequest $request, private IUserSession $session, private Indexer $indexer, private Search $search, private Galaxy $galaxy, private Memory $memory,
-		private Checks $checks, private Handover $handover, private Ai $ai, private Db $db, private IConfig $config, private Settings $settings, private LoggerInterface $logger, private Blackout $blackout, private Briefing $briefing, private Storyline $storyline) {
+		private Checks $checks, private Handover $handover, private Ai $ai, private Db $db, private IConfig $config, private Settings $settings, private LoggerInterface $logger, private Blackout $blackout, private Briefing $briefing, private Storyline $storyline, private Ripple $ripple) {
 		parent::__construct(Application::APP_ID, $request);
 	}
 
@@ -149,6 +150,21 @@ class ApiController extends Controller {
 	#[UserRateLimit(limit: 10, period: 300)]
 	public function storylineSave(string $q = '', string $lang = 'en', string $day = ''): JSONResponse {
 		$r = $this->storyline->save($this->uid(), $q, $lang, $day);
+		return $r === null ? $this->err('nothing to save') : new JSONResponse($r);
+	}
+
+	/** Change one value of a topic and see which documents have to follow. POST keeps topic and value out of access logs; nothing is stored. */
+	#[NoAdminRequired]
+	#[UserRateLimit(limit: 40, period: 60)]
+	public function ripple(string $q = '', string $pick = '', string $to = '', string $lang = 'en'): JSONResponse {
+		return new JSONResponse($this->ripple->wave($this->uid(), $q, $pick, $to, $lang));
+	}
+
+	/** Writes the checklist into the user's own Files; it is computed again here, the client only sends the ids it ticked. */
+	#[NoAdminRequired]
+	#[UserRateLimit(limit: 10, period: 300)]
+	public function rippleSave(string $q = '', string $pick = '', string $to = '', string $lang = 'en', array $done = []): JSONResponse {
+		$r = $this->ripple->checklist($this->uid(), $q, $pick, $to, $lang, array_filter($done, 'is_int'));
 		return $r === null ? $this->err('nothing to save') : new JSONResponse($r);
 	}
 

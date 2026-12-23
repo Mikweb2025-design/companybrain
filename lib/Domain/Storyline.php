@@ -91,7 +91,7 @@ final class Storyline {
 	/** A report written by this app repeats its sources: it must never become a source itself. $handover = handover books as well. */
 	public static function isExport(string $text, bool $handover = true): bool {
 		$head = ltrim(mb_strcut($text, 0, 500), "\u{FEFF} \t\r\n#");
-		foreach (StorylineText::L as $w) {
+		foreach (array_merge(array_values(StorylineText::L), array_values(Ripple::L)) as $w) {
 			if (str_starts_with($head, $w['title'] . ':') && str_contains($head, $w['made'] . ' ')) {
 				return true;
 			}
@@ -238,11 +238,11 @@ final class Storyline {
 		return $out;
 	}
 
-	private static function key(array $v): string {
+	public static function key(array $v): string {
 		return $v['concept'] . '|' . ($v['kind'] === 'cur' ? $v['unit'] : $v['kind']) . '|' . implode(' ', $v['quals']);
 	}
 
-	private static function same(array $a, array $b): bool {
+	public static function same(array $a, array $b): bool {
 		if ($a['kind'] === 'time') {
 			return abs($a['value'] - $b['value']) <= 0.03 * max($a['value'], $b['value']); // 1 year = 12 months = 365 days
 		}

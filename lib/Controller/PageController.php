@@ -25,7 +25,7 @@ class PageController extends Controller {
 	#[NoAdminRequired]
 	#[NoCSRFRequired]
 	public function index(): TemplateResponse {
-		foreach (['cb-i18n', 'cb-i18n-060', 'cb-i18n-080', 'cb-galaxy', 'cb-avatar', 'cb-chat', 'cb-blackout', 'cb-storyline', 'cb-app'] as $s) {
+		foreach (['cb-i18n', 'cb-i18n-060', 'cb-i18n-080', 'cb-i18n-090', 'cb-galaxy', 'cb-avatar', 'cb-chat', 'cb-blackout', 'cb-storyline', 'cb-ripple', 'cb-app'] as $s) {
 			Util::addScript(Application::APP_ID, $s);
 		}
 		$c = $this->settings->all();

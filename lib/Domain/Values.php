@@ -118,6 +118,14 @@ final class Values {
 		return $out;
 	}
 
+	/**
+	 * Every "number + unit" in a sentence with its place (byte offsets), whatever word stands before it.
+	 * @return array<int,array<string,mixed>>
+	 */
+	public static function figures(string $s): array {
+		return self::candidates($s, 'cur pct time');
+	}
+
 	/** Date of validity named in the sentence ("ab 1.4.2026", "dal 01/04/2026", "from April 2026"). */
 	public static function validFrom(string $s): ?string {
 		$found = [];

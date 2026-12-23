@@ -87,6 +87,14 @@ Warnings carry file ids, user ids and exception class names, never document text
 * **Cost**: at most 300 documents with 60 000 characters each and 12 s of analysis per call; 30 calls per minute, 10 saves per 5 minutes per user.
 * **Nothing persisted** except the Markdown file the user asks for, written into an own folder. That file is a copy: it keeps its content when a source is withdrawn later. A saved storyline is not used as a source for later storylines, decisions or checks.
 
+### 5.7 Ripple (what a changed value reaches)
+* **Authorization**: `POST /api/ripple` and `POST /api/ripple/save` are normal-user routes with CSRF protection; the viewer is always the session user. The inputs are the topic, the id of a value found, the typed new value, a language and the ids of the ticked rows. No file or user id is used to read anything: the ticks only check boxes of rows the server computed itself. `Service/Visibility` drops every file the user cannot open now **before** its text is read, so values, counts and choices come only from the survivors.
+* **Evidence**: `tests/Service/RippleServiceTest.php` (stale index, foreign file, revoked share, `.nobrain`, foreign tick id) and `tests/e2e/test_ripple.py` on a real Nextcloud with three users.
+* **No file is changed**: the app only shows the places. The only write is the checklist the user asks for, in an own folder; it is a copy (it keeps its content when a source is withdrawn later) and is never used as a source.
+* **Output**: text of files reaches the page as text nodes only; brackets and angle brackets are replaced in the Markdown.
+* **Cost**: at most 300 documents, 60 000 characters each, 12 s of analysis, 200 listed; 40 calls per minute, 10 saves per 5 minutes per user. Topic and value are sent with POST.
+* **Limits**: sentences are recognised heuristically (DE, IT, EN); a figure written in words, inside a table without a sentence, or in another unit is not found. The list is a help, not a guarantee of completeness.
+
 ## 6. What remains / not verified
 
 * **Not tested here**: real LDAP/SAML/OIDC users, guest accounts (guests app), federated and remote shares, MySQL/MariaDB/PostgreSQL (only SQLite was run; the queries use the query builder and portable SQL), PDF extraction end to end (poppler is missing in the test container; the timeout logic is unit-tested with a stand-in), share expiry dates (Nextcloud removes the mount itself, the live check follows), S3 primary storage, clustered setups with several web servers.

@@ -19,6 +19,8 @@ return [
 		['name' => 'api#storylineTopics', 'url' => '/api/storyline/topics', 'verb' => 'GET'],
 		['name' => 'api#storyline', 'url' => '/api/storyline', 'verb' => 'POST'],
 		['name' => 'api#storylineSave', 'url' => '/api/storyline/save', 'verb' => 'POST'],
+		['name' => 'api#ripple', 'url' => '/api/ripple', 'verb' => 'POST'],
+		['name' => 'api#rippleSave', 'url' => '/api/ripple/save', 'verb' => 'POST'],
 		['name' => 'api#checks', 'url' => '/api/checks', 'verb' => 'GET'],
 		['name' => 'api#dismiss', 'url' => '/api/checks/dismiss', 'verb' => 'POST'],
 		['name' => 'api#handover', 'url' => '/api/handover', 'verb' => 'GET'],

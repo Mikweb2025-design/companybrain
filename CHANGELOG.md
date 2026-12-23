@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.9.0 - Ripple effect (2026-12-23)
+- **New: Ripple** (Effetto domino, Dominoeffekt). Pick a value of a customer or project (price, notice period, discount, delivery date ...), type the new one and watch it travel: every document that still states it, with the sentence before and after. Or keep the current value and see which documents were left behind; a value already announced for later is filled in for you.
+- Places are sorted into: has to change, older figure, different value, same figure without its name (please check), proposal or estimate, minutes and receipts (normally not edited), already up to date. Tick what is done and save the checklist as Markdown into your Files.
+- No file is ever changed. No AI, no new tables, nothing stored. Every document is checked against the live file system before it is read. At most 300 documents per topic. Ticks are only kept in the saved checklist.
+- The guided tour has a new step. Tests: 103 PHP tests and an end-to-end test with three users (`tests/e2e/test_ripple.py`).
+
 ## 0.8.0 - Storyline (2026-12-22)
 - **New: Storyline** (Werdegang, La storia di). Type a topic, a customer or a project and scrub through its history like a film. The topic is a river as wide as its document activity, decisions lie in it as stones, the people who carried it line the bank, and quiet stretches are named.
 - **Values over time**: the same price, rate, discount, notice period, payment term, delivery date and similar is recognised across documents and drawn as a line that steps when the value changes. Every step has its source sentence, file and date, and says which date was used (file name, document or file date). Proposals never count as the value; ranges, negations and statements with several possible numbers are left out, and the page says how many.
