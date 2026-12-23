@@ -21,6 +21,7 @@ use OCA\CompanyBrain\Service\Ripple;
 use OCA\CompanyBrain\Service\Search;
 use OCA\CompanyBrain\Service\Settings;
 use OCA\CompanyBrain\Service\Storyline;
+use OCA\CompanyBrain\Service\XRay;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -33,7 +34,7 @@ use Psr\Log\LoggerInterface;
 
 class ApiController extends Controller {
 	public function __construct(IRequest $request, private IUserSession $session, private Indexer $indexer, private Search $search, private Galaxy $galaxy, private Memory $memory,
-		private Checks $checks, private Handover $handover, private Ai $ai, private Db $db, private IConfig $config, private Settings $settings, private LoggerInterface $logger, private Blackout $blackout, private Briefing $briefing, private Storyline $storyline, private Ripple $ripple) {
+		private Checks $checks, private Handover $handover, private Ai $ai, private Db $db, private IConfig $config, private Settings $settings, private LoggerInterface $logger, private Blackout $blackout, private Briefing $briefing, private Storyline $storyline, private Ripple $ripple, private XRay $xray) {
 		parent::__construct(Application::APP_ID, $request);
 	}
 
@@ -166,6 +167,23 @@ class ApiController extends Controller {
 	public function rippleSave(string $q = '', string $pick = '', string $to = '', string $lang = 'en', array $done = []): JSONResponse {
 		$r = $this->ripple->checklist($this->uid(), $q, $pick, $to, $lang, array_filter($done, 'is_int'));
 		return $r === null ? $this->err('nothing to save') : new JSONResponse($r);
+	}
+
+	/** X-Ray: a draft (pasted text or one of the user's files) against the documents. POST keeps it out of access logs; nothing is stored. */
+	#[NoAdminRequired]
+	#[UserRateLimit(limit: 30, period: 60)]
+	public function xray(string $text = '', int $file = 0, string $topic = '', string $lang = 'en'): JSONResponse {
+		if (strlen($text) > 200000) {
+			return $this->err('too long', Http::STATUS_REQUEST_ENTITY_TOO_LARGE);
+		}
+		$r = $this->xray->scan($this->uid(), $text, $file, $topic, $lang);
+		return $r === null ? $this->err('not found', Http::STATUS_NOT_FOUND) : new JSONResponse($r);
+	}
+
+	#[NoAdminRequired]
+	#[UserRateLimit(limit: 60, period: 60)]
+	public function xrayFiles(string $q = ''): JSONResponse {
+		return new JSONResponse(['files' => $this->xray->files($this->uid(), $q)]);
 	}
 
 	#[NoAdminRequired]

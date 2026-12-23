@@ -154,7 +154,7 @@ final class Ripple {
 	}
 
 	/** @return array<int,array<string,mixed>> */
-	private static function dateFigures(string $s): array {
+	public static function dateFigures(string $s): array {
 		$out = [];
 		foreach (Dates::all($s) as [$iso, $off]) {
 			if (preg_match('/^(?:\d{4}-\d{2}-\d{2}|\d{1,2}[.\/]\d{1,2}[.\/]\d{2,4}|\d{1,2}\.?\s+\p{L}{3,9}\.?,?\s+\d{4})/u', substr($s, $off), $m) !== 1) {
@@ -167,7 +167,7 @@ final class Ripple {
 	}
 
 	/** @param array<int,array<string,mixed>> $figs @return array{0:int,1:int} the last figure with this value: "from 40 to 45" means the second one */
-	private static function locate(array $figs, array $v): array {
+	public static function locate(array $figs, array $v): array {
 		$at = [0, 0];
 		foreach ($figs as $f) {
 			if ($f['kind'] === $v['kind'] && ($f['kind'] !== 'cur' || $f['unit'] === $v['unit']) && Storyline::same($f, $v)) {

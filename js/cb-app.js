@@ -42,7 +42,7 @@
       search: '<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/>', spark: '<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/>',
       doc: '<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M9.5 12h6M9.5 16h4"/>', refresh: '<path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/>', check: '<path d="m5 12 4.5 4.5L19 7"/>', warn: '<path d="M12 4 3 20h18z"/><path d="M12 10v4.5M12 17.5v.1"/>',
       help: '<circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1.1.9-1.1 1.7M12 17h.01"/>',
-      star: '<path d="m12 3 2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.5 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/>', galaxy: '<circle cx="12" cy="12" r="2"/><path d="M12 12c4-6 10-3 8 2s-9 5-14 1S6 4 12 4"/>', storyline: '<path d="M3 8c3-3 6-3 9 0s6 3 9 0M3 16c3-3 6-3 9 0s6 3 9 0"/><circle cx="12" cy="12" r="1.6"/>', ripple: '<circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="12" r="5.5"/><path d="M19.5 7.5a9 9 0 0 1 0 9M4.5 16.500a9 9 0 0 1 0-9"/>', blackout: '<path d="M12 3v8"/><path d="M6.3 6.8a8 8 0 1 0 11.4 0"/>', calendar: '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>',
+      star: '<path d="m12 3 2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.5 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/>', galaxy: '<circle cx="12" cy="12" r="2"/><path d="M12 12c4-6 10-3 8 2s-9 5-14 1S6 4 12 4"/>', storyline: '<path d="M3 8c3-3 6-3 9 0s6 3 9 0M3 16c3-3 6-3 9 0s6 3 9 0"/><circle cx="12" cy="12" r="1.6"/>', xray: '<path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M3 12h18"/><path d="M8 8.5h8M9 15.5h6"/>', ripple: '<circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="12" r="5.5"/><path d="M19.5 7.5a9 9 0 0 1 0 9M4.5 16.500a9 9 0 0 1 0-9"/>', blackout: '<path d="M12 3v8"/><path d="M6.3 6.8a8 8 0 1 0 11.4 0"/>', calendar: '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>',
     };
     return h('span', { class: 'cb-ico', html: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + (P[name] || '') + '</svg>' });
   }
@@ -57,8 +57,8 @@
   // ---------- state ----------
   var S = { tab: 'ask', status: null, gal: null, galData: null, highlight: null, recent: [], indexing: false, lastResult: null };
   try { S.recent = JSON.parse(localStorage.getItem('cb-recent') || '[]').slice(0, 6); } catch (e) { S.recent = []; }
-  var TABS = [['ask', 'search'], ['storyline', 'storyline'], ['ripple', 'ripple'], ['briefing', 'doc'], ['galaxy', 'galaxy'], ['decisions', 'star'], ['checks', 'warn'], ['handover', 'calendar']];
-  if (root.CBBlackout && !(root.CBI.cfg && root.CBI.cfg.blackout === false)) TABS.splice(6, 0, ['blackout', 'blackout']); // hidden again below if the admin switched it off
+  var TABS = [['ask', 'search'], ['storyline', 'storyline'], ['ripple', 'ripple'], ['xray', 'xray'], ['briefing', 'doc'], ['galaxy', 'galaxy'], ['decisions', 'star'], ['checks', 'warn'], ['handover', 'calendar']];
+  if (root.CBBlackout && !(root.CBI.cfg && root.CBI.cfg.blackout === false)) TABS.splice(7, 0, ['blackout', 'blackout']); // hidden again below if the admin switched it off
   var view, chip, tabsEl, main;
 
   // ---------- shell ----------
@@ -88,11 +88,12 @@
     if (S.bo) { S.bo.destroy(); S.bo = null; }
     if (S.sl) { S.sl.destroy(); S.sl = null; }
     if (S.rp) { S.rp.destroy(); S.rp = null; }
+    if (S.xr) { S.xr.destroy(); S.xr = null; }
     S.tab = tab;
     Array.prototype.forEach.call(tabsEl.children, function (b) { b.classList.toggle('on', b.getAttribute('data-tab') === tab); b.setAttribute('aria-selected', b.getAttribute('data-tab') === tab ? 'true' : 'false'); });
     try { history.replaceState(null, '', '#' + tab); } catch (e) { /* ignore */ }
     clear(view); if (main) main.scrollTop = 0;
-    var f = { ask: vAsk, storyline: vStoryline, ripple: vRipple, briefing: vBriefing, galaxy: vGalaxy, decisions: vDecisions, checks: vChecks, handover: vHandover, blackout: vBlackout }[tab] || vAsk;
+    var f = { ask: vAsk, storyline: vStoryline, ripple: vRipple, xray: vXray, briefing: vBriefing, galaxy: vGalaxy, decisions: vDecisions, checks: vChecks, handover: vHandover, blackout: vBlackout }[tab] || vAsk;
     f(view);
   }
 
@@ -170,7 +171,7 @@
 
   // ---------- guided tour ----------
   function tour() {
-    var defs = [['.cb-ask', 'ask', 1, true], ['.cb-chips', 'ask', 2], ['.cb-stats', 'ask', 3], ['[data-tab="storyline"]', null, 11], ['[data-tab="ripple"]', null, 12], ['[data-tab="galaxy"]', null, 4], ['[data-tab="decisions"]', null, 5], ['[data-tab="checks"]', null, 6], ['[data-tab="handover"]', null, 7], ['.cb-chip', null, 8], ['.ax-launch', null, 9], ['.cb-guide', null, 10]];
+    var defs = [['.cb-ask', 'ask', 1, true], ['.cb-chips', 'ask', 2], ['.cb-stats', 'ask', 3], ['[data-tab="storyline"]', null, 11], ['[data-tab="ripple"]', null, 12], ['[data-tab="xray"]', null, 13], ['[data-tab="galaxy"]', null, 4], ['[data-tab="decisions"]', null, 5], ['[data-tab="checks"]', null, 6], ['[data-tab="handover"]', null, 7], ['.cb-chip', null, 8], ['.ax-launch', null, 9], ['.cb-guide', null, 10]];
     S.lastResult = null; if (S.tab !== 'ask') go('ask'); else { go('ask'); }
     if (root.CBChat && root.CBChat.close) root.CBChat.close();
     var layer = h('div', { class: 'cb-tour', role: 'dialog', 'aria-modal': 'true', 'aria-label': t('guide') });
@@ -448,6 +449,7 @@
   }
 
   // ---------- ripple ----------
+  function vXray(el) { S.xr = root.CBXRay.view(el, { h: h, t: t, api: api, clear: clear, icon: icon, loader: loader, S: S }); }
   function vRipple(el) {
     S.rp = root.CBRipple.view(el, { api: api, h: h, t: t, clear: clear, loader: loader, icon: icon, S: S });
   }
@@ -506,7 +508,7 @@
   // ---------- boot ----------
   shell();
   var start = (location.hash || '').replace('#', '');
-  S.tab = ['ask', 'storyline', 'ripple', 'briefing', 'galaxy', 'decisions', 'checks', 'handover'].concat(root.CBBlackout && !(root.CBI.cfg && root.CBI.cfg.blackout === false) ? ['blackout'] : []).indexOf(start) >= 0 ? start : 'ask';
+  S.tab = ['ask', 'storyline', 'ripple', 'xray', 'briefing', 'galaxy', 'decisions', 'checks', 'handover'].concat(root.CBBlackout && !(root.CBI.cfg && root.CBI.cfg.blackout === false) ? ['blackout'] : []).indexOf(start) >= 0 ? start : 'ask';
   clear(view); view.appendChild(loader());
   api('GET', '/api/status').then(function (s) {
     S.status = s; paintChip();

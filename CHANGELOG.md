@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.10.0 - X-Ray (2026-12-23)
+- **New: X-Ray** (Radiografia, Röntgenblick). Paste an offer, email or contract before you send it, or pick one of your files: the draft appears on a light table and every price, discount, notice period, payment term, warranty and date is judged against what your other documents say today.
+- Verdicts: outdated, does not match, not valid yet, documents disagree, date already passed, possibly outdated, only proposed, no evidence, confirmed. Each with the sentence, file and date it rests on. Numbers that have no reference are counted and named as not checked.
+- One click switches the outdated figures to today's values; copy the corrected text. No file is changed and the draft is not stored.
+- The topic is found from the names in the draft and can be switched. No AI, no new tables. Every document is checked against the live file system before it is read; at most 300 documents per topic. A draft is checked against one topic at a time, up to 20,000 characters.
+- The guided tour has a new step. Tests: 112 PHP tests and an end-to-end test with several users (`tests/e2e/test_xray.py`).
+
 ## 0.9.0 - Ripple effect (2026-12-23)
 - **New: Ripple** (Effetto domino, Dominoeffekt). Pick a value of a customer or project (price, notice period, discount, delivery date ...), type the new one and watch it travel: every document that still states it, with the sentence before and after. Or keep the current value and see which documents were left behind; a value already announced for later is filled in for you.
 - Places are sorted into: has to change, older figure, different value, same figure without its name (please check), proposal or estimate, minutes and receipts (normally not edited), already up to date. Tick what is done and save the checklist as Markdown into your Files.
