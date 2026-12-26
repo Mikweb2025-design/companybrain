@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.11.0 - Crash Course (2026-12-26)
+- **New: Crash Course** (Corso lampo, Schnelleinstieg). Name a customer or project and get the shortest reading path into it: "Read 6, not 21." Each step is the document that adds the most per minute of reading, with what you learn from it (values that apply today, announced changes, disagreements, proposals, decisions), each with its sentence.
+- All documents of the topic lie on a time line; the chosen ones rise with what they add. Pick the essentials (80 %), 10 minutes, 20 minutes or everything, and compare with reading the newest files for the same time. Tick what you read and see how much you now know.
+- "Do not start here": documents that state outdated figures and are not needed. Who to ask. Save the path as a Markdown checklist into your Files.
+- No AI, no new tables. Every document is checked against the live file system before it is read; at most 300 documents per topic. Only what the app recognises is counted, not the whole text. Ticks stay in the browser.
+- The guided tour has a new step. Tests: 123 PHP tests and an end-to-end test with several users (`tests/e2e/test_crashcourse.py`).
+
 ## 0.10.0 - X-Ray (2026-12-23)
 - **New: X-Ray** (Radiografia, Röntgenblick). Paste an offer, email or contract before you send it, or pick one of your files: the draft appears on a light table and every price, discount, notice period, payment term, warranty and date is judged against what your other documents say today.
 - Verdicts: outdated, does not match, not valid yet, documents disagree, date already passed, possibly outdated, only proposed, no evidence, confirmed. Each with the sentence, file and date it rests on. Numbers that have no reference are counted and named as not checked.

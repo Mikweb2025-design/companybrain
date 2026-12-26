@@ -9,6 +9,7 @@
 * **Decision memory**: decisions, approvals and agreements as a searchable timeline, each with its sentence and file. Upcoming deadlines (“läuft aus am…”, “scadenza…”, “renewal…”) next to it.
 * **Storyline**: type a customer or a project and scrub through its history like a film: documents as a river, decisions as stones, prices, notice periods and delivery dates as stepped lines, the people who carried it, and what was known and valid on any day, always with sentence, file and date.
 * **X-Ray**: paste a draft (offer, email, contract) or pick a file before it goes out: every price, term and date is judged against your documents (outdated, does not match, not valid yet, confirmed, no evidence), with the source sentence; copy the corrected text. The draft is not stored.
+* **Crash Course**: name a customer or project and get the shortest reading path into it ("read 6, not 21"), with what each document teaches you, how much you know at each step, and which old files not to start with.
 * **Ripple**: change one price, term or date and see every document that would have to follow, sentence by sentence, before and after; tick them off and save the checklist.
 * **Checks**: the same price / notice period / fee with different values in documents about one topic, identical duplicates, and price lists or manuals untouched for two years.
 * **Meeting briefing**: type a topic or a person and get one page with decisions, deadlines, contradictions and who knows about it, ready to copy into your notes.

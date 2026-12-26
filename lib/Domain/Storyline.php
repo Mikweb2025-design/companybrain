@@ -91,7 +91,7 @@ final class Storyline {
 	/** A report written by this app repeats its sources: it must never become a source itself. $handover = handover books as well. */
 	public static function isExport(string $text, bool $handover = true): bool {
 		$head = ltrim(mb_strcut($text, 0, 500), "\u{FEFF} \t\r\n#");
-		foreach (array_merge(array_values(StorylineText::L), array_values(Ripple::L)) as $w) {
+		foreach (array_merge(array_values(StorylineText::L), array_values(Ripple::L), array_values(CrashCourse::L)) as $w) {
 			if (str_starts_with($head, $w['title'] . ':') && str_contains($head, $w['made'] . ' ')) {
 				return true;
 			}

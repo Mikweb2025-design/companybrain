@@ -76,7 +76,8 @@ class Storyline {
 				[$day, $src] = Story::docDate($name, $body, $fileDay, $today);
 				$owner = (string)$r['owner'];
 				$doc = ['id' => $id, 'name' => $name, 'url' => $this->search->link($id), 'day' => $day, 'src' => $src, 'changed' => $fileDay, 'about' => $p['about'], 'owner' => $owner,
-					'ownerName' => $owner !== '' ? $this->search->displayName($owner) : '', 'copies' => 0, 'text' => Story::excerpt($p['sentences'], $topic)];
+					'ownerName' => $owner !== '' ? $this->search->displayName($owner) : '', 'copies' => 0, 'text' => Story::excerpt($p['sentences'], $topic),
+					'words' => (int)preg_match_all('/[\p{L}\p{N}]+/u', $body)];
 				$h = (string)$r['hash'];
 				if ($h !== '' && isset($byHash[$h])) {
 					// a copy of the same text saved later is not news: keep the earliest one

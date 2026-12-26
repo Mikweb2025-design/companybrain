@@ -49,7 +49,7 @@ final class SurfaceTest extends TestCase {
 
 	public function testStateChangingRoutesArePostAndGetsAreReadOnly(): void {
 		foreach ($this->routes() as $r) {
-			if (in_array($r['name'], ['api#index', 'api#ask', 'api#ai', 'api#dismiss', 'api#handoverSave', 'api#storyline', 'api#storylineSave', 'api#ripple', 'api#rippleSave', 'admin#save', 'admin#reindex'], true)) {
+			if (in_array($r['name'], ['api#index', 'api#ask', 'api#ai', 'api#dismiss', 'api#handoverSave', 'api#storyline', 'api#storylineSave', 'api#ripple', 'api#rippleSave', 'api#crashCourse', 'api#crashCourseSave', 'admin#save', 'admin#reindex'], true)) {
 				$this->eq('POST', $r['verb'], $r['name']);
 			}
 		}
@@ -59,7 +59,7 @@ final class SurfaceTest extends TestCase {
 	}
 
 	public function testExpensiveRoutesAreRateLimited(): void {
-		foreach (['api#index', 'api#ask', 'api#ai', 'api#aiResult', 'api#handoverSave', 'api#blackoutPeople', 'api#blackoutSimulate', 'api#storyline', 'api#storylineTopics', 'api#storylineSave', 'api#ripple', 'api#rippleSave'] as $n) {
+		foreach (['api#index', 'api#ask', 'api#ai', 'api#aiResult', 'api#handoverSave', 'api#blackoutPeople', 'api#blackoutSimulate', 'api#storyline', 'api#storylineTopics', 'api#storylineSave', 'api#ripple', 'api#rippleSave', 'api#crashCourse', 'api#crashCourseSave'] as $n) {
 			$this->ok(in_array(self::ATT . 'UserRateLimit', $this->attrs($this->method($n)), true), $n . ' has a user rate limit');
 		}
 	}

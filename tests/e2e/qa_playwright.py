@@ -49,7 +49,7 @@ with sync_playwright() as p:
         if tag == 'desk-light':
             page.screenshot(path=f'{OUT}/0-tour.png')
         n = 1
-        while page.locator('.cb-tour').count() and n < 14:
+        while page.locator('.cb-tour').count() and n < 20:
             btn = page.locator('.cb-tour-card button:not(.cb-tskip):not(.try)').last
             btn.click(); page.wait_for_timeout(150); n += 1
         check(tag + ': tour can be completed', page.locator('.cb-tour').count() == 0, n)

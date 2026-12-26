@@ -21,6 +21,8 @@ return [
 		['name' => 'api#storylineSave', 'url' => '/api/storyline/save', 'verb' => 'POST'],
 		['name' => 'api#ripple', 'url' => '/api/ripple', 'verb' => 'POST'],
 		['name' => 'api#rippleSave', 'url' => '/api/ripple/save', 'verb' => 'POST'],
+		['name' => 'api#crashCourse', 'url' => '/api/crashcourse', 'verb' => 'POST'],
+		['name' => 'api#crashCourseSave', 'url' => '/api/crashcourse/save', 'verb' => 'POST'],
 		['name' => 'api#xray', 'url' => '/api/xray', 'verb' => 'POST'],
 		['name' => 'api#xrayFiles', 'url' => '/api/xray/files', 'verb' => 'POST'],
 		['name' => 'api#checks', 'url' => '/api/checks', 'verb' => 'GET'],

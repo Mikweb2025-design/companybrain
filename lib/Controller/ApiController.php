@@ -12,6 +12,7 @@ use OCA\CompanyBrain\Service\Ai;
 use OCA\CompanyBrain\Service\Blackout;
 use OCA\CompanyBrain\Service\Briefing;
 use OCA\CompanyBrain\Service\Checks;
+use OCA\CompanyBrain\Service\CrashCourse;
 use OCA\CompanyBrain\Service\Db;
 use OCA\CompanyBrain\Service\Galaxy;
 use OCA\CompanyBrain\Service\Handover;
@@ -34,7 +35,7 @@ use Psr\Log\LoggerInterface;
 
 class ApiController extends Controller {
 	public function __construct(IRequest $request, private IUserSession $session, private Indexer $indexer, private Search $search, private Galaxy $galaxy, private Memory $memory,
-		private Checks $checks, private Handover $handover, private Ai $ai, private Db $db, private IConfig $config, private Settings $settings, private LoggerInterface $logger, private Blackout $blackout, private Briefing $briefing, private Storyline $storyline, private Ripple $ripple, private XRay $xray) {
+		private Checks $checks, private Handover $handover, private Ai $ai, private Db $db, private IConfig $config, private Settings $settings, private LoggerInterface $logger, private Blackout $blackout, private Briefing $briefing, private Storyline $storyline, private Ripple $ripple, private XRay $xray, private CrashCourse $crash) {
 		parent::__construct(Application::APP_ID, $request);
 	}
 
@@ -166,6 +167,21 @@ class ApiController extends Controller {
 	#[UserRateLimit(limit: 10, period: 300)]
 	public function rippleSave(string $q = '', string $pick = '', string $to = '', string $lang = 'en', array $done = []): JSONResponse {
 		$r = $this->ripple->checklist($this->uid(), $q, $pick, $to, $lang, array_filter($done, 'is_int'));
+		return $r === null ? $this->err('nothing to save') : new JSONResponse($r);
+	}
+
+	/** Crash Course: the shortest reading path into a topic. POST keeps the topic out of access logs; nothing is stored. */
+	#[NoAdminRequired]
+	#[UserRateLimit(limit: 30, period: 60)]
+	public function crashCourse(string $q = '', string $lang = 'en'): JSONResponse {
+		return new JSONResponse($this->crash->build($this->uid(), $q, $lang));
+	}
+
+	/** Writes the reading plan into the user's own Files; it is computed again here, the client only sends the ids it ticked. */
+	#[NoAdminRequired]
+	#[UserRateLimit(limit: 10, period: 300)]
+	public function crashCourseSave(string $q = '', string $lang = 'en', int $minutes = 0, array $done = []): JSONResponse {
+		$r = $this->crash->save($this->uid(), $q, $lang, $minutes, array_filter($done, 'is_int'));
 		return $r === null ? $this->err('nothing to save') : new JSONResponse($r);
 	}
 
