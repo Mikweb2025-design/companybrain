@@ -1,5 +1,9 @@
 # Company Brain
 
+[![Donate with PayPal](https://img.shields.io/badge/Donate-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white)](https://www.paypal.com/donate/?business=info%40daniele-michelin.com&currency_code=EUR&no_recurring=1)
+
+If this project helps you, you can support it with a **one-time donation** via PayPal (info@daniele-michelin.com). No subscription.
+
 ![Blackout: what happens to the company knowledge if a person leaves](docs/screenshots/blackout.gif)
 
 **The memory of your company, inside Nextcloud.** Ask your files in plain language, find who knows, remember decisions, catch contradictions, hand over work, and fly through everything as a 3D galaxy. Everything runs on your server.
