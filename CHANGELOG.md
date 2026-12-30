@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.12.0 - Last Exit (2026-12-30)
+- **New: Last Exit** (Ultima uscita, Letzter Ausstieg). The last day to cancel a contract is usually written nowhere. Company Brain reads end date (or start and length), notice period and renewal clause in German, Italian and English and works it out: "274 days left to get out. After that it renews for another 12 months."
+- Every contract is a road on a time line: open up to its last door, hatched when it is too late, dashed once it renews. Open one to see the calculation (term ends − notice period = last exit), the sentences it comes from, and what is at stake when a recurring fee is stated.
+- Missed windows, renewals that already happened, weekend deadlines, offers or drafts and contradicting clauses are pointed out. Documents with a notice period but no date are listed with what is missing; nothing is assumed. Not legal advice.
+- One click adds the day to your calendar (.ics file with a reminder two weeks before) or saves a cancellation draft in the language of the contract into your Files.
+- No AI, no new tables. Every document is checked against the live file system before it is read; at most 800 documents with cancellation wording, newest first. Only clear wordings are recognised.
+- The guided tour has a new step. Tests: 138 PHP tests and an end-to-end test with two users (`tests/e2e/test_lastexit.py`).
+
 ## 0.11.0 - Crash Course (2026-12-26)
 - **New: Crash Course** (Corso lampo, Schnelleinstieg). Name a customer or project and get the shortest reading path into it: "Read 6, not 21." Each step is the document that adds the most per minute of reading, with what you learn from it (values that apply today, announced changes, disagreements, proposals, decisions), each with its sentence.
 - All documents of the topic lie on a time line; the chosen ones rise with what they add. Pick the essentials (80 %), 10 minutes, 20 minutes or everything, and compare with reading the newest files for the same time. Tick what you read and see how much you now know.

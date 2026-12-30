@@ -27,9 +27,11 @@ find "$DEST" -name '.DS_Store' -delete
 # hygiene: no personal names, hosts or private test data in the package
 REPO_URL="https://github.com/Mikweb2025-design/companybrain"   # the only allowed public reference
 PATTERN="$(printf 'dan%s|mich%s|mik%s|strato%s|cbtest|live\.' iele elin web server)"
+# the public donate button in the README (PayPal address, plain and URL-encoded)
+DONATE="$(printf 'info(@|%%40)dan%s-mich%s\\.com' iele elin)"
 LEAK=0
 while IFS= read -r -d '' f; do
-	if LC_ALL=C sed -e "s#$REPO_URL##g" -e "s#https://raw.githubusercontent.com/Mikweb2025-design/companybrain/##g" "$f" | grep -qiaE "$PATTERN"; then echo "forbidden reference in: $f" >&2; LEAK=1; fi
+	if LC_ALL=C sed -E -e "s#$DONATE##g" -e "s#$REPO_URL##g" -e "s#https://raw.githubusercontent.com/Mikweb2025-design/companybrain/##g" "$f" | grep -qiaE "$PATTERN"; then echo "forbidden reference in: $f" >&2; LEAK=1; fi
 done < <(find "$DEST" -type f -print0)
 [ "$LEAK" = 0 ] || exit 1
 TGZ="$OUT/companybrain-$VERSION.tar.gz"

@@ -23,6 +23,8 @@ return [
 		['name' => 'api#rippleSave', 'url' => '/api/ripple/save', 'verb' => 'POST'],
 		['name' => 'api#crashCourse', 'url' => '/api/crashcourse', 'verb' => 'POST'],
 		['name' => 'api#crashCourseSave', 'url' => '/api/crashcourse/save', 'verb' => 'POST'],
+		['name' => 'api#lastExit', 'url' => '/api/lastexit', 'verb' => 'GET'],
+		['name' => 'api#lastExitLetter', 'url' => '/api/lastexit/letter', 'verb' => 'POST'],
 		['name' => 'api#xray', 'url' => '/api/xray', 'verb' => 'POST'],
 		['name' => 'api#xrayFiles', 'url' => '/api/xray/files', 'verb' => 'POST'],
 		['name' => 'api#checks', 'url' => '/api/checks', 'verb' => 'GET'],

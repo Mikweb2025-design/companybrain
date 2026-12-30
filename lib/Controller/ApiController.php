@@ -22,6 +22,7 @@ use OCA\CompanyBrain\Service\Ripple;
 use OCA\CompanyBrain\Service\Search;
 use OCA\CompanyBrain\Service\Settings;
 use OCA\CompanyBrain\Service\Storyline;
+use OCA\CompanyBrain\Service\LastExit;
 use OCA\CompanyBrain\Service\XRay;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -35,7 +36,7 @@ use Psr\Log\LoggerInterface;
 
 class ApiController extends Controller {
 	public function __construct(IRequest $request, private IUserSession $session, private Indexer $indexer, private Search $search, private Galaxy $galaxy, private Memory $memory,
-		private Checks $checks, private Handover $handover, private Ai $ai, private Db $db, private IConfig $config, private Settings $settings, private LoggerInterface $logger, private Blackout $blackout, private Briefing $briefing, private Storyline $storyline, private Ripple $ripple, private XRay $xray, private CrashCourse $crash) {
+		private Checks $checks, private Handover $handover, private Ai $ai, private Db $db, private IConfig $config, private Settings $settings, private LoggerInterface $logger, private Blackout $blackout, private Briefing $briefing, private Storyline $storyline, private Ripple $ripple, private XRay $xray, private CrashCourse $crash, private LastExit $lastExit) {
 		parent::__construct(Application::APP_ID, $request);
 	}
 
@@ -183,6 +184,21 @@ class ApiController extends Controller {
 	public function crashCourseSave(string $q = '', string $lang = 'en', int $minutes = 0, array $done = []): JSONResponse {
 		$r = $this->crash->save($this->uid(), $q, $lang, $minutes, array_filter($done, 'is_int'));
 		return $r === null ? $this->err('nothing to save') : new JSONResponse($r);
+	}
+
+	/** Last Exit: the contracts among the user's files and the last day to cancel each. Read only; nothing is stored. */
+	#[NoAdminRequired]
+	#[UserRateLimit(limit: 30, period: 60)]
+	public function lastExit(): JSONResponse {
+		return new JSONResponse($this->lastExit->build($this->uid()));
+	}
+
+	/** Writes a cancellation draft into the user's own Files; computed again here, the client only names the file. */
+	#[NoAdminRequired]
+	#[UserRateLimit(limit: 10, period: 300)]
+	public function lastExitLetter(int $file = 0, string $lang = 'en'): JSONResponse {
+		$r = $this->lastExit->letter($this->uid(), $file, $lang);
+		return $r === null ? $this->err('not found', Http::STATUS_NOT_FOUND) : new JSONResponse($r);
 	}
 
 	/** X-Ray: a draft (pasted text or one of the user's files) against the documents. POST keeps it out of access logs; nothing is stored. */
